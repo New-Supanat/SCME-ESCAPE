@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCME Escape — Survival Horror Labyrinth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020308;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+        }
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .horror-title {
+            font-family: 'Creepster', cursive;
+            letter-spacing: 0.08em;
+        }
+        .title-glow {
+            text-shadow: 0 0 18px rgba(220, 38, 38, 0.85), 0 0 42px rgba(153, 27, 27, 0.65);
+        }
+        .glass-hud {
+            background: rgba(8, 11, 20, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        #dangerVignette {
+            pointer-events: none;
+            transition: box-shadow 0.15s ease-out;
+        }
+        #joystickTouchZone {
+            width: 196px;
+            height: 196px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+        #joystickBase {
+            width: 136px;
+            height: 136px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.55) 75%, rgba(255,255,255,0.14) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 0 24px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+        #joystickKnob {
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.85), rgba(148,163,184,0.45));
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+            position: absolute;
+            transform: translate(0px, 0px);
+            pointer-events: none;
+        }
+        .ipad-arc-btn {
+            border-radius: 9999px;
+            background: rgba(10, 14, 24, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-width: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+            transition: transform 0.08s ease, background-color 0.12s ease;
+            touch-action: none;
+        }
+        .ipad-arc-btn:active, .ipad-arc-btn.btn-active-glow {
+            transform: scale(0.92);
+        }
+        @keyframes heartBeatPulse {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.38); }
+            50% { transform: scale(1.08); }
+            75% { transform: scale(1.3); }
+        }
+        .heart-thumping {
+            animation: heartBeatPulse 0.6s infinite;
+        }
+    </style>
+</head>
+<body class="bg-black text-white overflow-hidden">
+
+    <!-- Main 3D Raycasting Viewport -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Screen Edge Danger Vignette & Flash Overlays -->
+    <div id="dangerVignette" class="fixed inset-0 z-10 pointer-events-none"></div>
+    <div id="stunOverlay" class="fixed inset-0 z-10 pointer-events-none bg-cyan-400/25 opacity-0 transition-opacity duration-200"></div>
+    <div id="enrageFlashOverlay" class="fixed inset-0 z-10 pointer-events-none bg-red-600/35 opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Event Toast Notification -->
+    <div id="eventAlertToast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-30 glass-hud border-amber-400/50 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-amber-200 shadow-2xl text-center max-w-[90vw] pointer-events-none">
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- IN-GAME TACTICAL HUD & IPAD MULTI-TOUCH CONTROLS                       -->
+    <!-- ====================================================================== -->
+    <div id="hudLayer" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+        
+        <!-- Top Telemetry Bar -->
+        <div class="flex items-start justify-between gap-2 w-full">
+            
+            <!-- Left Objective & Vital Bars Card -->
+            <div class="glass-hud rounded-2xl p-2.5 sm:p-3.5 max-w-[235px] sm:max-w-[285px] shadow-xl">
+                <div class="flex items-center gap-2">
+                    <span id="objectiveDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+                    <span id="objectiveTitleText" class="text-[10px] sm:text-xs font-extrabold tracking-widest text-zinc-300 uppercase">OBJECTIVE // ESCAPE</span>
+                </div>
+
+                <div class="mt-1.5 flex items-baseline justify-between gap-3">
+                    <div>
+                        <div class="text-[10px] text-zinc-400 font-bold">ORBS</div>
+                        <div id="orbCounter" class="text-sm sm:text-base font-extrabold text-amber-300">0 / 0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-zinc-400 font-bold">ALTARS</div>
+                        <div id="altarCounter" class="text-sm sm:text-base font-extrabold text-purple-300">0 / 3</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-zinc-400 font-bold">TIME</div>
+                        <div id="survivalTimerText" class="text-sm sm:text-base font-mono font-bold text-white">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Altar Channeling Progress Bar -->
+                <div id="altarProgressBox" class="hidden mt-2 pt-2 border-t border-purple-500/40">
+                    <div class="text-[10px] font-bold text-purple-300 tracking-wider mb-1 animate-pulse">🔮 กำลังปลดผนึกแท่นสีม่วง... ยืนนิ่งไว้!</div>
+                    <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden">
+                        <div id="altarProgressBar" class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-400 w-0"></div>
+                    </div>
+                </div>
+
+                <!-- Stamina & Battery Bars -->
+                <div class="grid grid-cols-2 gap-3 mt-2.5 pt-2.5 border-t border-white/10">
+                    <div>
+                        <div class="flex justify-between text-[10px] text-zinc-300 font-bold tracking-wider mb-1">
+                            <span id="staminaLabelText">STAMINA</span>
+                            <span id="staminaPercentText">100%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-black/80 rounded-full overflow-hidden">
+                            <div id="staminaBar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 w-full transition-all duration-75"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] text-amber-300 font-bold tracking-wider mb-1">
+                            <span>BATTERY</span>
+                            <span id="batteryPercentText">100%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-black/80 rounded-full overflow-hidden">
+                            <div id="batteryBar" class="h-full bg-gradient-to-r from-amber-600 to-yellow-300 w-full transition-all duration-75"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Alert Badges -->
+                <div id="exitBannerBadge" class="hidden text-xs text-emerald-400 font-bold mt-2 pt-1.5 border-t border-emerald-500/20 animate-pulse">
+                    🚪 EXIT UNLOCKED — RUN TO THE GREEN GATE!
+                </div>
+                <div id="enrageBannerBadge" class="hidden text-xs text-red-400 font-bold mt-2 pt-1.5 border-t border-red-500/20 animate-pulse">
+                    🔥 ENRAGED — IT IS HUNTING FASTER!
+                </div>
+                <div id="stunStatusBadge" class="hidden text-xs text-cyan-300 font-bold mt-2 pt-1.5 border-t border-cyan-500/20">
+                    ⚡ ENTITY STUNNED (<span id="stunTimerText">5.0</span>s)
+                </div>
+                <div id="blastDoorBadge" class="hidden text-xs text-sky-300 font-bold mt-2 pt-1.5 border-t border-sky-500/20">
+                    🚧 BLAST DOOR LOCKED (<span id="blastDoorTimerText">10.0</span>s)
+                </div>
+            </div>
+
+            <!-- Right Controls & Proximity Radar -->
+            <div class="flex flex-col items-end gap-2">
+                <div class="pointer-events-auto flex items-center gap-1.5">
+                    <div id="stealthStatusText" class="glass-hud px-3 py-1.5 rounded-xl text-[11px] font-bold text-amber-300">
+                        🔦 LIT
+                    </div>
+                    <button type="button" id="btnToggleBgm" class="glass-hud px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-200 active:scale-95">
+                        🎼 ON
+                    </button>
+                    <button type="button" id="btnPauseGame" class="glass-hud px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-200 active:scale-95">
+                        ⏸
+                    </button>
+                </div>
+
+                <!-- Radar Minimap Frame -->
+                <div id="minimapFrame" class="glass-hud rounded-2xl p-1.5 transition-colors duration-200">
+                    <canvas id="minimapCanvas" width="128" height="128" class="rounded-xl block w-[112px] h-[112px] sm:w-[132px] sm:h-[132px]"></canvas>
+                    <div class="mt-1 px-1 flex items-center justify-between text-[11px]">
+                        <span id="heartbeatIcon" class="inline-block text-zinc-600">💓</span>
+                        <span id="botDistanceText" class="text-zinc-500 text-xs font-bold tracking-wider">SAFE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Screen Reticle -->
+        <div class="flex items-center justify-center pointer-events-none">
+            <div class="w-1.5 h-1.5 rounded-full bg-white/75 shadow-[0_0_8px_#fff]"></div>
+        </div>
+
+        <!-- Bottom Ergonomic iPad Thumb-Arc Controls -->
+        <div class="flex items-end justify-between w-full pb-1 sm:pb-2 px-1 sm:px-3">
+            
+            <!-- Left Thumb Zone: Analog Stick -->
+            <div class="pointer-events-auto flex flex-col items-center">
+                <div id="joystickTouchZone" class="relative">
+                    <div id="joystickBase" class="relative flex items-center justify-center">
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+                            <div class="w-3/4 h-[1px] bg-slate-300"></div>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+                            <div class="h-3/4 w-[1px] bg-slate-300"></div>
+                        </div>
+                        <div id="joystickKnob"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Thumb Zone: Ergonomic Radial Arc Action Cluster -->
+            <div id="rightActionCluster" class="pointer-events-auto relative w-[250px] h-[250px] sm:w-[280px] sm:h-[280px]">
+                
+                <!-- Strobe Flash Burst (Uses 35% Battery to blind nearby ghost) -->
+                <button type="button" id="btnStrobeFlash" class="ipad-arc-btn absolute top-0 right-2 w-14 h-14 sm:w-16 sm:h-16 border-cyan-400/60 text-cyan-200">
+                    <span class="text-lg sm:text-xl leading-none pointer-events-none">📸</span>
+                    <span class="text-[9px] font-bold mt-0.5 text-cyan-300 tracking-wider pointer-events-none">-35%</span>
+                </button>
+
+                <!-- Flashlight Toggle -->
+                <button type="button" id="btnFlashlight" class="ipad-arc-btn absolute top-3 left-10 sm:left-12 w-15 h-15 sm:w-[66px] sm:h-[66px] border-amber-400/50 text-amber-300">
+                    <span class="text-xl sm:text-2xl leading-none pointer-events-none">🔦</span>
+                    <span id="flashlightStateBadge" class="text-[10px] font-bold mt-1 text-amber-200 tracking-wider pointer-events-none">ON</span>
+                </button>
+
+                <!-- Noise Decoy Throw -->
+                <button type="button" id="btnDecoy" class="ipad-arc-btn absolute top-[72px] left-1 w-14 h-14 sm:w-16 sm:h-16 border-sky-400/50 text-sky-300">
+                    <span class="text-lg sm:text-xl leading-none pointer-events-none">📻</span>
+                    <span class="text-[9px] font-bold mt-0.5 tracking-wider pointer-events-none">x<span id="decoyCountBadge">1</span></span>
+                </button>
+
+                <!-- Adrenaline Syringe -->
+                <button type="button" id="btnAdrenaline" class="ipad-arc-btn absolute bottom-[74px] left-0 w-14 h-14 sm:w-16 sm:h-16 border-emerald-400/50 text-emerald-300">
+                    <span class="text-lg sm:text-xl leading-none pointer-events-none">💉</span>
+                    <span class="text-[9px] font-bold mt-0.5 tracking-wider pointer-events-none">x<span id="adrenalineCountBadge">1</span></span>
+                </button>
+
+                <!-- Stun Flare Trap -->
+                <button type="button" id="btnFlareTrap" class="ipad-arc-btn absolute bottom-1 left-9 sm:left-11 w-15 h-15 sm:w-[66px] sm:h-[66px] border-purple-400/50 text-purple-300">
+                    <span class="text-xl sm:text-2xl leading-none pointer-events-none">🧨</span>
+                    <span class="text-[10px] font-bold mt-1 tracking-wider pointer-events-none">x<span id="flareCountBadge">2</span></span>
+                </button>
+
+                <!-- Primary Toggle Sprint Button -->
+                <button type="button" id="btnSprintHold" class="ipad-arc-btn absolute bottom-2 right-1 w-[88px] h-[88px] sm:w-24 sm:h-24 border-red-500/65 text-red-100 shadow-[0_0_28px_rgba(220,38,38,0.4)]">
+                    <span class="text-2xl sm:text-3xl leading-none pointer-events-none">⚡</span>
+                    <span class="text-[11px] sm:text-xs font-bold mt-1 tracking-widest uppercase pointer-events-none">SPRINT</span>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- CINEMATIC MAIN TITLE SCREEN                                            -->
+    <!-- ====================================================================== -->
+    <div id="startScreen" class="fixed inset-0 z-30 bg-gradient-to-b from-black/60 via-black/40 to-black/90 flex flex-col justify-between p-4 sm:p-8 overflow-y-auto">
+        
+        <!-- Top Bar: Soul Shards, Best Record & Settings Gear Button -->
+        <div class="flex items-center justify-between w-full max-w-6xl mx-auto gap-2">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="glass-hud px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
+                    <span class="text-amber-400 text-sm">🏆</span>
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] text-zinc-400 uppercase tracking-widest font-bold">BEST RECORD</div>
+                        <div id="bestTimeDisplay" class="text-xs sm:text-sm font-bold text-white">-- : --</div>
+                    </div>
+                </div>
+
+                <div class="glass-hud px-3.5 py-2 rounded-2xl flex items-center gap-2.5 border-cyan-500/30">
+                    <span class="text-cyan-400 text-sm">💎</span>
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] text-cyan-300/80 uppercase tracking-widest font-bold">SOUL SHARDS</div>
+                        <div id="soulShardsDisplay" class="text-xs sm:text-sm font-bold text-cyan-300">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="quickUnlockAudioBtn" class="glass-hud hover:border-amber-400/60 active:scale-95 px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-bold text-amber-300 transition">
+                    <span>🔊</span>
+                    <span>ทดสอบเสียง</span>
+                </button>
+                <button type="button" id="openGuideBtn" class="glass-hud hover:border-purple-400/60 active:scale-95 px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-bold text-purple-300 transition">
+                    <span>📖</span>
+                    <span>วิธีเล่น</span>
+                </button>
+                <button type="button" id="openSettingsBtn" class="glass-hud hover:border-red-500/60 active:scale-95 px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-200 transition">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">คลังแสง & ตั้งค่า</span>
+                    <span class="sm:hidden">ตั้งค่า</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Hero Title, Loadout Perks & Mode Selectors -->
+        <div class="my-auto py-3 flex flex-col items-center text-center max-w-2xl mx-auto w-full">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-950/75 border border-red-700/50 text-red-300 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase mb-2 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                SURVIVAL HORROR LABYRINTH
+            </div>
+
+            <h1 class="horror-title title-glow text-5xl sm:text-7xl text-red-600 leading-none select-none">
+                SCME Escape
+            </h1>
+
+            <!-- Ghost / Entity Selector (Sheets A1 vs A2) -->
+            <div class="mt-3.5 w-full">
+                <div class="text-[11px] text-zinc-400 uppercase tracking-widest font-bold mb-1.5">เลือกตัวละครผีไล่ล่า (SELECT ENTITY)</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="ghostSlotA1Btn" class="glass-hud border-red-500 bg-red-950/45 rounded-2xl p-2 flex items-center gap-2.5 text-left transition">
+                        <div class="w-11 h-11 rounded-xl bg-black border border-red-500/50 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                            <img id="ghostPreviewA1" alt="Ghost A1" class="w-full h-full object-contain object-top">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-red-300 truncate">👻 ผีตัวที่ 1 (A1)</div>
+                            <div id="ghostStatusA1" class="text-[10px] text-zinc-400 truncate">กำลังโหลด...</div>
+                        </div>
+                    </button>
+
+                    <button type="button" id="ghostSlotA2Btn" class="glass-hud rounded-2xl p-2 flex items-center gap-2.5 text-left opacity-75 hover:opacity-100 transition">
+                        <div class="w-11 h-11 rounded-xl bg-black border border-zinc-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                            <img id="ghostPreviewA2" alt="Ghost A2" class="w-full h-full object-contain object-top">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-purple-300 truncate">👹 ผีตัวที่ 2 (A2)</div>
+                            <div id="ghostStatusA2" class="text-[10px] text-zinc-400 truncate">กำลังโหลด...</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Survivor Class / Perk Selector -->
+            <div class="mt-3 w-full">
+                <div class="text-[11px] text-zinc-400 uppercase tracking-widest font-bold mb-1.5">เลือกสายความสามารถ (SURVIVOR PERK)</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="perkTrackerBtn" class="glass-hud border-amber-400 bg-amber-950/40 rounded-2xl p-2.5 text-left transition">
+                        <div class="text-xs sm:text-sm font-bold text-amber-300">🧭 สอดแนม</div>
+                        <div class="text-[10px] text-zinc-300 mt-0.5 leading-tight">เรดาร์ไกลขึ้น + เห็นรอยเท้าผี</div>
+                    </button>
+                    <button type="button" id="perkNinjaBtn" class="glass-hud rounded-2xl p-2.5 text-left opacity-75 hover:opacity-100 transition">
+                        <div class="text-xs sm:text-sm font-bold text-emerald-300">🥷 นินจา</div>
+                        <div class="text-[10px] text-zinc-300 mt-0.5 leading-tight">วิ่งไว +12% & ไม่เหยียบแก้วดัง</div>
+                    </button>
+                    <button type="button" id="perkTechBtn" class="glass-hud rounded-2xl p-2.5 text-left opacity-75 hover:opacity-100 transition">
+                        <div class="text-xs sm:text-sm font-bold text-sky-300">🔧 ช่างเทคนิค</div>
+                        <div class="text-[10px] text-zinc-300 mt-0.5 leading-tight">แบตอึด +40% & ปลดผนึกไวขึ้น</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Mode & Difficulty Selectors -->
+            <div class="mt-3 w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="glass-hud rounded-2xl p-1.5 flex gap-1">
+                    <button type="button" id="modeEscapeBtn" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-red-700 text-white shadow transition">
+                        🚪 หนีเขาวงกต
+                    </button>
+                    <button type="button" id="modeTwinBtn" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition">
+                        👯 ผีคู่แฝด
+                    </button>
+                    <button type="button" id="modeEndlessBtn" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition">
+                        ♾️ Endless
+                    </button>
+                </div>
+
+                <div class="glass-hud rounded-2xl p-1.5 flex gap-1">
+                    <button type="button" id="diffNormalBtn" class="flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-600 text-white shadow transition">
+                        NORMAL
+                    </button>
+                    <button type="button" id="diffNightmareBtn" class="flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition">
+                        💀 NIGHTMARE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Primary CTA Play Button -->
+            <button id="startBtn" type="button" class="mt-4 w-full py-3.5 sm:py-4 px-8 rounded-2xl bg-gradient-to-r from-red-800 via-red-600 to-red-700 hover:from-red-700 hover:to-red-500 text-white font-bold text-lg sm:text-xl tracking-widest uppercase shadow-[0_0_35px_rgba(220,38,38,0.65)] border border-red-400/40 active:scale-[0.98] transition">
+                ▶ ENTER THE MAZE
+            </button>
+        </div>
+
+        <!-- Bottom Minimal How-to-Play Strip & iPad Silent Mode Tip -->
+        <div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-1.5 text-[10px] sm:text-xs text-zinc-400 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
+                <div><span class="text-purple-400 font-bold">🔮 แท่นเสาสีม่วง</span> = ยืนนิ่ง 3 วิเพื่อปลดผนึก</div>
+                <div><span class="text-amber-300 font-bold">🟡 ลูกแก้วทอง</span> = เก็บให้ครบเพื่อเปิดประตู</div>
+                <div><span class="text-emerald-400 font-bold">🚪 ประตูเขียว</span> = ทางออกสุดท้าย</div>
+            </div>
+            <div class="text-[10px] text-amber-300/80">
+                💡 iPad Tip: หากไม่ได้ยินเสียง ให้ปัดมุมขวาบนเปิด Control Center แล้วปิดปุ่มกระดิ่งสีแดง (Silent Mode)
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- HOW TO PLAY GUIDE MODAL                                                -->
+    <!-- ====================================================================== -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-xl w-full bg-zinc-950 border border-purple-500/40 rounded-3xl p-5 sm:p-6 shadow-[0_0_40px_rgba(168,85,247,0.25)] my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+                <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                    <span>📖</span> คู่มือเอาชีวิตรอด — SCME Escape
+                </h2>
+                <button type="button" id="closeGuideBtn" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold flex items-center justify-center border border-zinc-700">
+                    ✕
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-3 text-xs sm:text-sm text-zinc-300 max-h-[65vh] overflow-y-auto pr-1">
+                <div class="bg-purple-950/35 border border-purple-500/40 rounded-2xl p-3.5">
+                    <div class="font-bold text-purple-300 text-sm mb-1">🎯 เป้าหมายหลัก (3 ขั้นตอนสู่ทางออก)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-zinc-200 text-xs">
+                        <li><span class="text-purple-300 font-bold">ปลดผนึกแท่นบูชาสีม่วง (3 จุด):</span> เดินเข้าไปในวงเสาแสงสีม่วงเรืองแสง (จุดสี่เหลี่ยมสีม่วงบนมินิแมพ) แล้ว<span class="underline">ยืนนิ่ง</span>จนหลอดเต็ม</li>
+                        <li><span class="text-amber-300 font-bold">เก็บลูกแก้วพลังงานสีทองให้ครบ:</span> ระวัง! เมื่อเหลือ 10 ลูกสุดท้าย ผีจะเข้าสู่โหมดคลั่ง</li>
+                        <li><span class="text-emerald-400 font-bold">วิ่งเข้าประตูทางออกสีเขียว:</span> เมื่อทำครบ 2 ข้อ ประตูสีเขียวจะเปิดขึ้น ให้รีบวิ่งเข้าไปเพื่อชนะ!</li>
+                    </ol>
+                </div>
+
+                <div class="bg-zinc-900/75 border border-zinc-800 rounded-2xl p-3.5">
+                    <div class="font-bold text-white text-sm mb-1.5">🕹️ การควบคุมบน iPad / หน้าจอสัมผัส</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div>• <b>นิ้วซ้าย:</b> ลากจอยสติ๊กเพื่อเดินรอบทิศ</div>
+                        <div>• <b>นิ้วขวา (พื้นที่ว่าง):</b> ปัดซ้าย-ขวาเพื่อหันมอง 360°</div>
+                        <div>• <b>⚡ SPRINT:</b> แตะ 1 ครั้งเพื่อวิ่งค้าง / แตะซ้ำเพื่อหยุด</div>
+                        <div>• <b>🔦 ไฟฉาย:</b> ปิดเพื่อซ่อนตัวในความมืด (แต่เรดาร์จะแคบลง)</div>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900/75 border border-zinc-800 rounded-2xl p-3.5">
+                    <div class="font-bold text-white text-sm mb-1.5">🎒 อุปกรณ์ & กลไกในเขาวงกต</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div>• <span class="text-cyan-300 font-bold">📸 แฟลช (-35% แบต):</span> ยิงใส่หน้าผีเพื่อสตัน 2.8 วิ</div>
+                        <div>• <span class="text-sky-300 font-bold">📻 วิทยุล่อเสียง:</span> โยนล่อให้ผีวิ่งหลงไปอีกทาง</div>
+                        <div>• <span class="text-amber-300 font-bold">💉 ยาชูกำลัง:</span> วิ่ง Sprint ไม่จำกัด 5.5 วิ</div>
+                        <div>• <span class="text-purple-300 font-bold">🧨 พลุกับดัก:</span> วางกับพื้น สตันผีที่มาเหยียบ 4.5 วิ</div>
+                        <div>• <span class="text-red-400 font-bold">🚧 ประตูเหล็กนิรภัย:</span> เดินผ่านจุดสวิตช์เพื่อปิดขังผี 10 วิ</div>
+                        <div>• <span class="text-zinc-300 font-bold">💥 เศษแก้วบนพื้น:</span> อย่าวิ่งเหยียบ ไม่งั้นผีจะได้ยินเสียง!</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="doneGuideBtn" class="mt-4 w-full py-3 rounded-2xl bg-purple-700 hover:bg-purple-600 text-white font-bold text-sm tracking-wide transition">
+                เข้าใจแล้ว ลุยเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- PAUSE MODAL                                                            -->
+    <!-- ====================================================================== -->
+    <div id="pauseModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-zinc-950 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl">
+            <h2 class="horror-title text-4xl text-amber-400">PAUSED</h2>
+            <p class="text-xs text-zinc-400 mt-1">เกมถูกหยุดชั่วคราว</p>
+            <div class="mt-5 space-y-2.5">
+                <button id="resumeBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
+                    ▶ เล่นต่อ (RESUME)
+                </button>
+                <button id="pauseGuideBtn" type="button" class="w-full py-3 rounded-2xl bg-purple-900/70 hover:bg-purple-800 text-purple-200 font-bold text-sm border border-purple-500/40">
+                    📖 ดูวิธีเล่น & สัญลักษณ์
+                </button>
+                <button id="quitToMenuBtn" type="button" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm border border-zinc-700">
+                    🏠 กลับหน้าหลัก (MAIN MENU)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- GAME OVER (JUMPSCARE RESULT) SCREEN                                   -->
+    <!-- ====================================================================== -->
+    <div id="gameOverScreen" class="hidden fixed inset-0 z-40 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-zinc-950 border border-red-900/70 rounded-3xl p-6 text-center shadow-[0_0_50px_rgba(220,38,38,0.45)]">
+            <div class="w-24 h-24 mx-auto rounded-2xl bg-black border-2 border-red-600 overflow-hidden mb-3 shadow-lg">
+                <img id="caughtPortraitImg" alt="Caught" class="w-full h-full object-contain object-top">
+            </div>
+            <h2 class="horror-title text-5xl text-red-600 title-glow">YOU WERE CAUGHT</h2>
+            <p id="deathSummaryText" class="text-xs sm:text-sm text-zinc-300 mt-2">คุณหนีไม่พ้น...</p>
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+                <button id="retryBtn" type="button" class="flex-1 py-3.5 px-4 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm tracking-wider uppercase shadow-lg">
+                    🔄 เล่นอีกครั้ง
+                </button>
+                <button id="gameOverMenuBtn" type="button" class="py-3.5 px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm border border-zinc-700">
+                    🏠 หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- VICTORY SCREEN                                                         -->
+    <!-- ====================================================================== -->
+    <div id="victoryScreen" class="hidden fixed inset-0 z-40 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-zinc-950 border border-emerald-700/70 rounded-3xl p-6 text-center shadow-[0_0_50px_rgba(16,185,129,0.4)]">
+            <div class="text-5xl mb-2">🚪✨</div>
+            <h2 class="horror-title text-5xl text-emerald-400">ESCAPED!</h2>
+            <p id="winSummaryText" class="text-xs sm:text-sm text-zinc-300 mt-2">คุณหนีออกจากเขาวงกตได้สำเร็จ!</p>
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+                <button id="playAgainWinBtn" type="button" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm tracking-wider uppercase shadow-lg">
+                    ▶ เล่นรอบใหม่
+                </button>
+                <button id="winMenuBtn" type="button" class="py-3.5 px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm border border-zinc-700">
+                    🏠 หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ========================================================================
+    // 0. CONSTANTS, MEDIA LINKS & GAME STATE
+    // ========================================================================
+    const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/177CWQyAZYJ21s042fl8L-AaOeUV6c6vj5FW-1F2m3Tw/edit?usp=drivesdk";
+    const FALLBACK_DRIVE_ID = "1dn7VzC943zdmA4RNg5J4He3Z0W7YhNgJ";
+
+    const AUDIO_URL_CHASE_5S = "https://raw.githubusercontent.com/new2519/Horror-sound/38924d631f58a4e1681fd18b3d3fd9f4dedbf33c/huss-huss-huss_LEJDb5h.mp3";
+    const AUDIO_URL_PHONK_FINAL = "https://raw.githubusercontent.com/new2519/Horror-sound/6f0a147959ed64569a8b5515c0296b6b29c4aca0/huss-huss-huss-phonk.mp3";
+    const AUDIO_URL_JUMPSCARE = "https://raw.githubusercontent.com/new2519/Horror-sound/6f0a147959ed64569a8b5515c0296b6b29c4aca0/emotional-damage-meme.mp3";
+
+    const CLASSIC_MAZE_GRID = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+        [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+        [1,0,1,0,0,0,0,0,0,0,0,0,1,0,1],
+        [1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+        [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+        [1,1,1,0,1,0,1,0,1,0,1,0,1,1,1],
+        [1,0,0,0,0,0,1,0,1,0,0,0,0,0,1],
+        [1,1,1,0,1,0,1,0,1,0,1,0,1,1,1],
+        [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+        [1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+        [1,0,1,0,0,0,0,0,0,0,0,0,1,0,1],
+        [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1],
+        [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const MAP_SIZE = 15;
+    let MAZE_GRID = CLASSIC_MAZE_GRID.map(row => [...row]);
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const minimapCanvas = document.getElementById('minimapCanvas');
+    const minimapCtx = minimapCanvas.getContext('2d');
+
+    let activeBotImage = null;
+    const ghostImagesBySlot = { A1: null, A2: null };
+    const ghostPreviewSrcBySlot = { A1: '', A2: '' };
+
+    const dustMotes = Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        size: 1 + Math.random() * 2,
+        speedX: (Math.random() - 0.5) * 0.08,
+        speedY: -0.02 - Math.random() * 0.05,
+        alpha: 0.15 + Math.random() * 0.35
+    }));
+
+    const gameState = {
+        mode: 'MENU', // 'MENU' | 'PLAYING' | 'PAUSED' | 'JUMPSCARE' | 'GAMEOVER' | 'VICTORY'
+        selectedGhostSlot: 'A1', // 'A1' | 'A2'
+        gameVariant: 'ESCAPE', // 'ESCAPE' | 'TWIN' | 'ENDLESS'
+        selectedPerk: 'TRACKER', // 'TRACKER' | 'NINJA' | 'TECH'
+        difficulty: 'NORMAL',
+        mazeMode: 'RANDOM',
+        bgmEnabled: true,
+        soulShards: 0,
+        unlockedBeams: ['CLASSIC'],
+        selectedBeam: 'CLASSIC',
+        orbs: [],
+        altars: [],
+        batteries: [],
+        adrenalines: [],
+        flareTraps: [],
+        noiseDecoys: [],
+        glassTraps: [],
+        blastGates: [],
+        ghostFootprints: [],
+        hallucinations: [],
+        flareCount: 2,
+        adrenalineCount: 1,
+        decoyCount: 1,
+        adrenalineActiveTimer: 0,
+        exitPortal: { x: 13.5, y: 1.5, unlocked: false, phase: 0 },
+        totalOrbs: 0,
+        collectedOrbs: 0,
+        totalAltars: 3,
+        completedAltars: 0,
+        soundTimer: 5.0,
+        soundInterval: 5.0,
+        phonkModeActive: false,
+        survivalTime: 0,
+        botStunTimer: 0,
+        botEnraged: false,
+        ambushCooldown: 26.0,
+        hallucinationTimer: 9.0,
+        footprintSpawnTimer: 0.4,
+        flashlightOn: true,
+        batteryLevel: 100,
+        strobeFlashOverlay: 0,
+        botScale: 0.72,
+        screenShake: 0,
+        jumpscareTimer: 0,
+        jumpscareStartDist: 1.0,
+        jumpscareStartAngle: 0,
+        jumpscareStartPitch: 0,
+        lastFrameTime: performance.now()
+    };
+
+    const player = {
+        x: 1.5,
+        y: 1.5,
+        angle: 0.25,
+        pitch: 0,
+        walkSpeed: 2.15,
+        sprintSpeed: 3.45,
+        stamina: 100,
+        isSprinting: false,
+        isMoving: false,
+        bobPhase: 0,
+        bobOffset: 0
+    };
+
+    function createBotEntity(x, y, baseSpeed, isTwin = false) {
+        return {
+            x,
+            y,
+            baseSpeed,
+            isTwin,
+            currentPath: [],
+            patrolTarget: { x: 7.5, y: 7.5 },
+            repathTimer: 0,
+            stuckTimer: 0,
+            lastCheckX: x,
+            lastCheckY: y,
+            hoverPhase: isTwin ? Math.PI : 0,
+            alertState: 'HUNTING'
+        };
+    }
+
+    let bots = [createBotEntity(13.5, 13.5, 1.92, false)];
+    let bot = bots[0];
+
+    const keys = {};
+    const joystickState = { active: false, touchId: null, dx: 0, dy: 0 };
+    const lookTouchState = { active: false, touchId: null, lastX: 0, lastY: 0 };
+    let activeButtonTouches = new Set();
+
+    function formatTimeMMSS(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function loadProgressionData() {
+        try {
+            const savedShards = Number(localStorage.getItem('wan_escape_soul_shards') || 0);
+            gameState.soulShards = isNaN(savedShards) ? 0 : savedShards;
+
+            const savedBeams = JSON.parse(localStorage.getItem('wan_escape_unlocked_beams') || '["CLASSIC"]');
+            if (Array.isArray(savedBeams) && savedBeams.length > 0) {
+                gameState.unlockedBeams = savedBeams;
+            }
+            const activeBeam = localStorage.getItem('wan_escape_selected_beam') || 'CLASSIC';
+            if (gameState.unlockedBeams.includes(activeBeam)) {
+                gameState.selectedBeam = activeBeam;
+            }
+        } catch (e) {}
+        updateProgressionUI();
+    }
+
+    function saveProgressionData() {
+        try {
+            localStorage.setItem('wan_escape_soul_shards', String(gameState.soulShards));
+            localStorage.setItem('wan_escape_unlocked_beams', JSON.stringify(gameState.unlockedBeams));
+            localStorage.setItem('wan_escape_selected_beam', gameState.selectedBeam);
+        } catch (e) {}
+        updateProgressionUI();
+    }
+
+    function updateProgressionUI() {
+        const s1 = document.getElementById('soulShardsDisplay');
+        const s2 = document.getElementById('modalShardsCount');
+        if (s1) s1.textContent = String(gameState.soulShards);
+        if (s2) s2.textContent = String(gameState.soulShards);
+
+        const beamConfigs = [
+            { id: 'beamClassicBtn', key: 'CLASSIC', label: '☀️ แสงอุ่น', cost: 0 },
+            { id: 'beamUvBtn', key: 'UV', label: '🔮 UV', cost: 50 },
+            { id: 'beamCrimsonBtn', key: 'CRIMSON', label: '🩸 Crimson', cost: 100 }
+        ];
+        for (const cfg of beamConfigs) {
+            const btn = document.getElementById(cfg.id);
+            if (!btn) continue;
+            const unlocked = gameState.unlockedBeams.includes(cfg.key);
+            const selected = gameState.selectedBeam === cfg.key;
+            btn.textContent = unlocked ? `${cfg.label}${selected ? ' ✓' : ''}` : `${cfg.label} (💎 ${cfg.cost})`;
+            btn.className = selected
+                ? 'py-2 px-2 rounded-xl border-2 border-amber-400 bg-amber-950/60 text-xs font-bold text-white'
+                : unlocked
+                    ? 'py-2 px-2 rounded-xl border border-zinc-600 bg-zinc-800 text-xs font-bold text-zinc-200'
+                    : 'py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-950 text-xs font-bold text-zinc-500';
+        }
+    }
+
+    function updateBestTimeUI() {
+        const el = document.getElementById('bestTimeDisplay');
+        if (!el) return;
+        try {
+            const best = localStorage.getItem('wan_escape_best_time');
+            if (best && !isNaN(Number(best))) {
+                el.textContent = `${Number(best).toFixed(1)}s`;
+            } else {
+                el.textContent = '-- : --';
+            }
+        } catch (e) {}
+    }
+
+    function saveBestEscapeTime(seconds) {
+        try {
+            const prev = Number(localStorage.getItem('wan_escape_best_time') || 0);
+            if (!prev || seconds < prev) {
+                localStorage.setItem('wan_escape_best_time', seconds.toFixed(1));
+            }
+            updateBestTimeUI();
+        } catch (e) {}
+    }
+
+    function getNearestBotDistance() {
+        let minD = 999;
+        for (const b of bots) {
+            const d = Math.hypot(b.x - player.x, b.y - player.y);
+            if (d < minD) minD = d;
+        }
+        return minD;
+    }
+
+    function getRadarDetectionRange() {
+        let base = gameState.difficulty === 'NIGHTMARE' ? 5.2 : 6.8;
+        if (gameState.selectedPerk === 'TRACKER') base += 2.2;
+        if (!gameState.flashlightOn) base *= 0.58;
+        return base;
+    }
+
+    function getMinimapViewRadiusCells() {
+        if (!gameState.flashlightOn) {
+            return 2.6;
+        }
+        return gameState.selectedPerk === 'TRACKER' ? 6.2 : 4.8;
+    }
+
+    // ========================================================================
+    // 1. IPAD-OPTIMIZED AUDIO ENGINE (HTML5 AUDIO + WEB AUDIO FALLBACK SYNTH)
+    // ========================================================================
+    let audioCtx = null;
+
+    const htmlChaseAudio = new Audio(AUDIO_URL_CHASE_5S);
+    htmlChaseAudio.preload = "auto";
+    htmlChaseAudio.setAttribute("playsinline", "");
+
+    const htmlPhonkAudio = new Audio(AUDIO_URL_PHONK_FINAL);
+    htmlPhonkAudio.preload = "auto";
+    htmlPhonkAudio.loop = true;
+    htmlPhonkAudio.setAttribute("playsinline", "");
+
+    const htmlJumpscareAudio = new Audio(AUDIO_URL_JUMPSCARE);
+    htmlJumpscareAudio.preload = "auto";
+    htmlJumpscareAudio.setAttribute("playsinline", "");
+
+    let heartbeatTimer = 0;
+
+    function unlockAudioContext() {
+        if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+    }
+
+    function primeHtmlAudioElementsOnGesture() {
+        unlockAudioContext();
+        // Play a tiny silent WebAudio pulse to wake up iPadOS hardware audio output
+        if (audioCtx) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                gain.gain.value = 0.001;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(0);
+                osc.stop(audioCtx.currentTime + 0.02);
+            } catch (e) {}
+        }
+
+        [htmlChaseAudio, htmlPhonkAudio, htmlJumpscareAudio].forEach(el => {
+            try {
+                el.muted = true;
+                const p = el.play();
+                if (p && p.then) {
+                    p.then(() => {
+                        el.pause();
+                        el.currentTime = 0;
+                        el.muted = false;
+                    }).catch(() => {
+                        el.muted = false;
+                    });
+                } else {
+                    el.muted = false;
+                }
+            } catch (e) {
+                el.muted = false;
+            }
+        });
+    }
+
+    function stopAllGitHubAudioTracks() {
+        [htmlChaseAudio, htmlPhonkAudio, htmlJumpscareAudio].forEach(el => {
+            try {
+                el.pause();
+                el.currentTime = 0;
+            } catch (e) {}
+        });
+    }
+
+    // Synthesized backup horror sound if GitHub audio is blocked or slow
+    function playSynthHorrorFallback(type = 'CHASE', volume = 0.8) {
+        unlockAudioContext();
+        if (!audioCtx) return;
+        try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            if (type === 'JUMPSCARE') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+                osc.frequency.exponentialRampToValueAtTime(85, now + 0.85);
+                gain.gain.setValueAtTime(0.45 * volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.92);
+            } else {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.exponentialRampToValueAtTime(68, now + 0.45);
+                gain.gain.setValueAtTime(0.35 * volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+        } catch (e) {}
+    }
+
+    function playHtmlTrackSafely(htmlEl, volume = 1.0, loop = false, fallbackType = 'CHASE') {
+        unlockAudioContext();
+        try {
+            htmlEl.muted = false;
+            htmlEl.loop = loop;
+            htmlEl.volume = Math.max(0.05, Math.min(1.0, volume));
+            htmlEl.currentTime = 0;
+            const p = htmlEl.play();
+            if (p && p.catch) {
+                p.catch(() => {
+                    playSynthHorrorFallback(fallbackType, volume);
+                });
+            }
+        } catch (e) {
+            playSynthHorrorFallback(fallbackType, volume);
+        }
+    }
+
+    function playBotChasingSound(forceMaxVolume = false) {
+        if (gameState.phonkModeActive && gameState.mode === 'PLAYING' && !forceMaxVolume) {
+            return;
+        }
+        const dist = getNearestBotDistance();
+        const volume = forceMaxVolume
+            ? 1.0
+            : Math.max(0.28, Math.min(1.0, 1.0 - (dist - 1.5) / 16.0));
+        playHtmlTrackSafely(htmlChaseAudio, volume, false, 'CHASE');
+    }
+
+    function activateFinalTenOrbsPhonkMode() {
+        if (gameState.phonkModeActive) return;
+        gameState.phonkModeActive = true;
+        stopAllGitHubAudioTracks();
+        playHtmlTrackSafely(htmlPhonkAudio, 0.9, true, 'CHASE');
+    }
+
+    function playJumpscareMemeAudio() {
+        stopAllGitHubAudioTracks();
+        playHtmlTrackSafely(htmlJumpscareAudio, 1.0, false, 'JUMPSCARE');
+    }
+
+    function playOrbCollectSound(isPower = false) {
+        unlockAudioContext();
+        if (!audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = isPower ? 'triangle' : 'sine';
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(isPower ? 520 : 660, now);
+            osc.frequency.exponentialRampToValueAtTime(isPower ? 980 : 880, now + 0.14);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+        } catch (e) {}
+    }
+
+    function playAmbushWarningSound() {
+        unlockAudioContext();
+        if (!audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+        } catch (e) {}
+    }
+
+    function playHeartbeatThump(intensity) {
+        if (!gameState.bgmEnabled) return;
+        unlockAudioContext();
+        if (!audioCtx) return;
+        try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(82, now);
+            osc.frequency.exponentialRampToValueAtTime(36, now + 0.15);
+            gain.gain.setValueAtTime(0.32 * intensity, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        } catch (e) {}
+    }
+
+    function updateDynamicSoundtrack(dt, distToBot) {
+        const detectRange = getRadarDetectionRange();
+        if (distToBot <= detectRange) {
+            const proximity = Math.max(0.25, 1 - distToBot / detectRange);
+            const interval = Math.max(0.32, 0.85 - proximity * 0.52);
+            heartbeatTimer -= dt;
+            if (heartbeatTimer <= 0) {
+                heartbeatTimer = interval;
+                playHeartbeatThump(proximity);
+            }
+        }
+    }
+
+    // ========================================================================
+    // 2. CHARACTER IMAGE LOADER (GOOGLE SHEETS A1 + DRIVE + FALLBACK)
+    // ========================================================================
+    function createProceduralHorrorCanvas() {
+        const c = document.createElement('canvas');
+        c.width = 360;
+        c.height = 480;
+        const g = c.getContext('2d');
+
+        // Shadowy silhouette cloak
+        const grad = g.createRadialGradient(180, 220, 30, 180, 260, 210);
+        grad.addColorStop(0, '#1e1b2e');
+        grad.addColorStop(0.65, '#09090b');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.ellipse(180, 270, 110, 195, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Pale eerie face
+        g.fillStyle = '#e2e8f0';
+        g.beginPath();
+        g.ellipse(180, 145, 52, 68, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Glowing crimson eyes
+        g.fillStyle = '#ef4444';
+        g.shadowColor = '#dc2626';
+        g.shadowBlur = 18;
+        g.beginPath();
+        g.arc(160, 136, 8, 0, Math.PI * 2);
+        g.arc(200, 136, 8, 0, Math.PI * 2);
+        g.fill();
+
+        // Dark hollow mouth
+        g.shadowBlur = 0;
+        g.fillStyle = '#09090b';
+        g.beginPath();
+        g.ellipse(180, 178, 16, 24, 0, 0, Math.PI * 2);
+        g.fill();
+
+        return c;
+    }
+
+    function setPreviewImageSource(srcUrl, slot = gameState.selectedGhostSlot) {
+        if (slot === 'A1' || slot === 'A2') {
+            ghostPreviewSrcBySlot[slot] = srcUrl;
+            const slotImg = document.getElementById(slot === 'A1' ? 'ghostPreviewA1' : 'ghostPreviewA2');
+            if (slotImg) slotImg.src = srcUrl;
+        }
+        if (slot === gameState.selectedGhostSlot || !slot) {
+            const p1 = document.getElementById('livePreviewImg');
+            const p2 = document.getElementById('caughtPortraitImg');
+            if (p1) p1.src = srcUrl;
+            if (p2) p2.src = srcUrl;
+        }
+    }
+
+    function selectGhostSlot(slot) {
+        gameState.selectedGhostSlot = slot;
+        if (ghostImagesBySlot[slot]) {
+            activeBotImage = ghostImagesBySlot[slot];
+        }
+        if (ghostPreviewSrcBySlot[slot]) {
+            setPreviewImageSource(ghostPreviewSrcBySlot[slot], slot);
+        }
+
+        const btnA1 = document.getElementById('ghostSlotA1Btn');
+        const btnA2 = document.getElementById('ghostSlotA2Btn');
+        if (btnA1) {
+            btnA1.className = slot === 'A1'
+                ? 'glass-hud border-red-500 bg-red-950/45 rounded-2xl p-2 flex items-center gap-2.5 text-left transition'
+                : 'glass-hud rounded-2xl p-2 flex items-center gap-2.5 text-left opacity-75 hover:opacity-100 transition';
+        }
+        if (btnA2) {
+            btnA2.className = slot === 'A2'
+                ? 'glass-hud border-purple-500 bg-purple-950/45 rounded-2xl p-2 flex items-center gap-2.5 text-left transition'
+                : 'glass-hud rounded-2xl p-2 flex items-center gap-2.5 text-left opacity-75 hover:opacity-100 transition';
+        }
+
+        const activeLabel = document.getElementById('activeGhostLabelText');
+        if (activeLabel) {
+            activeLabel.textContent = `ภาพตัวละครที่เลือก (Sheets ${slot})`;
+        }
+    }
+
+    function extractGoogleDriveId(url) {
+        const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+        if (m1) return m1[1];
+        const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+        if (m2) return m2[1];
+        return null;
+    }
+
+    function tryLoadImageCandidates(urls, statusTextOnSuccess, targetSlot = gameState.selectedGhostSlot) {
+        const statusEl = document.getElementById('imgStatusText');
+        const slotStatusEl = document.getElementById(targetSlot === 'A1' ? 'ghostStatusA1' : 'ghostStatusA2');
+        let idx = 0;
+        function attemptNext() {
+            if (idx >= urls.length) {
+                if (slotStatusEl) {
+                    slotStatusEl.textContent = "ใช้ภาพสำรอง";
+                    slotStatusEl.className = "text-[10px] text-amber-400 truncate";
+                }
+                if (targetSlot === gameState.selectedGhostSlot && statusEl) {
+                    statusEl.textContent = "ใช้ภาพสำรอง (ไม่พบภาพสาธารณะ)";
+                    statusEl.className = "text-[11px] text-amber-400 truncate mt-0.5";
+                }
+                return;
+            }
+            const candidate = urls[idx++];
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                if (targetSlot === 'A1' || targetSlot === 'A2') {
+                    ghostImagesBySlot[targetSlot] = img;
+                }
+                setPreviewImageSource(candidate, targetSlot);
+                if (targetSlot === gameState.selectedGhostSlot) {
+                    activeBotImage = img;
+                    if (statusEl) {
+                        statusEl.textContent = statusTextOnSuccess;
+                        statusEl.className = "text-[11px] text-emerald-400 truncate mt-0.5";
+                    }
+                }
+                if (slotStatusEl) {
+                    slotStatusEl.textContent = "พร้อมใช้งาน";
+                    slotStatusEl.className = "text-[10px] text-emerald-400 truncate";
+                }
+            };
+            img.onerror = () => attemptNext();
+            img.src = candidate;
+        }
+        attemptNext();
+    }
+
+    async function loadCharacterFromUrlOrSheet(inputUrl, targetSlot = gameState.selectedGhostSlot) {
+        const statusEl = document.getElementById('imgStatusText');
+        const slotStatusEl = document.getElementById(targetSlot === 'A1' ? 'ghostStatusA1' : 'ghostStatusA2');
+        if (slotStatusEl) {
+            slotStatusEl.textContent = "กำลังโหลด...";
+            slotStatusEl.className = "text-[10px] text-amber-300 truncate";
+        }
+        if (targetSlot === gameState.selectedGhostSlot && statusEl) {
+            statusEl.textContent = `กำลังดึงข้อมูลภาพ (${targetSlot})...`;
+            statusEl.className = "text-[11px] text-amber-300 truncate mt-0.5";
+        }
+
+        const sheetMatch = inputUrl.match(/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        if (sheetMatch) {
+            const sheetId = sheetMatch[1];
+            const cellRange = targetSlot === 'A2' ? 'A2' : 'A1';
+            const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&range=${cellRange}`;
+            try {
+                const resp = await fetch(gvizUrl);
+                if (resp.ok) {
+                    let cellText = (await resp.text()).trim().replace(/^"|"$/g, '');
+                    const formulaMatch = cellText.match(/=IMAGE\(\s*"([^"]+)"/i);
+                    if (formulaMatch) cellText = formulaMatch[1];
+
+                    if (cellText.startsWith('http')) {
+                        const driveId = extractGoogleDriveId(cellText);
+                        if (driveId) {
+                            tryLoadImageCandidates([
+                                `https://lh3.googleusercontent.com/d/${driveId}=w800`,
+                                `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`
+                            ], `โหลดภาพจาก Sheets ${cellRange} สำเร็จ`, targetSlot);
+                            return;
+                        }
+                        tryLoadImageCandidates([cellText], `โหลดภาพจาก Sheets ${cellRange} สำเร็จ`, targetSlot);
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            // Fallback to Drive ID if sheet cell is private or empty
+            tryLoadImageCandidates([
+                `https://lh3.googleusercontent.com/d/${FALLBACK_DRIVE_ID}=w800`,
+                `https://drive.google.com/thumbnail?id=${FALLBACK_DRIVE_ID}&sz=w800`
+            ], `ใช้ภาพตัวละครสำรอง (${cellRange})`, targetSlot);
+            return;
+        }
+
+        const driveId = extractGoogleDriveId(inputUrl);
+        if (driveId) {
+            tryLoadImageCandidates([
+                `https://lh3.googleusercontent.com/d/${driveId}=w800`,
+                `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`
+            ], `โหลดภาพจาก Google Drive (${targetSlot}) สำเร็จ`, targetSlot);
+        } else {
+            tryLoadImageCandidates([inputUrl], `โหลดภาพจากลิงก์ (${targetSlot}) สำเร็จ`, targetSlot);
+        }
+    }
+
+    // ========================================================================
+    // 3. PROCEDURAL MAZE & ENTITY INITIALIZATION
+    // ========================================================================
+    function generateProceduralMaze() {
+        const grid = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(1));
+        function carve(cx, cy) {
+            grid[cy][cx] = 0;
+            const dirs = [
+                { dx: 0, dy: -2 },
+                { dx: 2, dy: 0 },
+                { dx: 0, dy: 2 },
+                { dx: -2, dy: 0 }
+            ].sort(() => Math.random() - 0.5);
+
+            for (const d of dirs) {
+                const nx = cx + d.dx;
+                const ny = cy + d.dy;
+                if (nx > 0 && ny > 0 && nx < MAP_SIZE - 1 && ny < MAP_SIZE - 1 && grid[ny][nx] === 1) {
+                    grid[cy + d.dy / 2][cx + d.dx / 2] = 0;
+                    carve(nx, ny);
+                }
+            }
+        }
+        carve(1, 1);
+
+        // Add extra loops so player cannot get easily cornered in dead ends
+        for (let i = 0; i < 16; i++) {
+            const rx = 2 + Math.floor(Math.random() * (MAP_SIZE - 4));
+            const ry = 2 + Math.floor(Math.random() * (MAP_SIZE - 4));
+            if (grid[ry][rx] === 1) {
+                const openH = grid[ry][rx - 1] === 0 && grid[ry][rx + 1] === 0;
+                const openV = grid[ry - 1][rx] === 0 && grid[ry + 1][rx] === 0;
+                if (openH || openV) grid[ry][rx] = 0;
+            }
+        }
+        grid[1][1] = 0;
+        grid[13][13] = 0;
+        grid[1][13] = 0;
+        return grid;
+    }
+
+    function collectWalkableCells() {
+        const list = [];
+        for (let y = 1; y < MAP_SIZE - 1; y++) {
+            for (let x = 1; x < MAP_SIZE - 1; x++) {
+                if (MAZE_GRID[y][x] === 0) list.push({ x, y });
+            }
+        }
+        return list;
+    }
+
+    function initMazeEntities() {
+        gameState.orbs = [];
+        gameState.altars = [];
+        gameState.batteries = [];
+        gameState.adrenalines = [];
+        gameState.flareTraps = [];
+        gameState.noiseDecoys = [];
+        gameState.glassTraps = [];
+        gameState.blastGates = [];
+        gameState.ghostFootprints = [];
+        gameState.hallucinations = [];
+        gameState.flareCount = 2;
+        gameState.adrenalineCount = 1;
+        gameState.decoyCount = 1;
+        gameState.adrenalineActiveTimer = 0;
+        gameState.exitPortal = { x: 13.5, y: 1.5, unlocked: false, phase: 0 };
+
+        const walkable = collectWalkableCells();
+        for (let i = walkable.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [walkable[i], walkable[j]] = [walkable[j], walkable[i]];
+        }
+
+        const usedKeys = new Set();
+
+        // Place 3 Ritual Altars (only in non-endless modes)
+        if (gameState.gameVariant !== 'ENDLESS') {
+            const preferredAltars = [
+                { x: 1, y: 13 },
+                { x: 7, y: 7 },
+                { x: 11, y: 5 }
+            ];
+            for (const pref of preferredAltars) {
+                if (MAZE_GRID[pref.y][pref.x] === 0 && !usedKeys.has(`${pref.x},${pref.y}`)) {
+                    usedKeys.add(`${pref.x},${pref.y}`);
+                    gameState.altars.push({
+                        x: pref.x + 0.5,
+                        y: pref.y + 0.5,
+                        progress: 0,
+                        completed: false,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+            while (gameState.altars.length < 3 && walkable.length > 0) {
+                const c = walkable.pop();
+                const k = `${c.x},${c.y}`;
+                if (!usedKeys.has(k) && Math.hypot(c.x - 1, c.y - 1) > 4) {
+                    usedKeys.add(k);
+                    gameState.altars.push({
+                        x: c.x + 0.5,
+                        y: c.y + 0.5,
+                        progress: 0,
+                        completed: false,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+        }
+
+        // Place Interactive Blast Doors (corridor chokepoints)
+        for (const c of walkable) {
+            if (gameState.blastGates.length >= 3) break;
+            const k = `${c.x},${c.y}`;
+            if (usedKeys.has(k) || Math.hypot(c.x - 1, c.y - 1) < 3.5) continue;
+            const openNS = MAZE_GRID[c.y - 1][c.x] === 0 && MAZE_GRID[c.y + 1][c.x] === 0 && MAZE_GRID[c.y][c.x - 1] === 1 && MAZE_GRID[c.y][c.x + 1] === 1;
+            const openEW = MAZE_GRID[c.y][c.x - 1] === 0 && MAZE_GRID[c.y][c.x + 1] === 0 && MAZE_GRID[c.y - 1][c.x] === 1 && MAZE_GRID[c.y + 1][c.x] === 1;
+            if (openNS || openEW) {
+                usedKeys.add(k);
+                gameState.blastGates.push({
+                    x: c.x + 0.5,
+                    y: c.y + 0.5,
+                    cellX: c.x,
+                    cellY: c.y,
+                    closedTimer: 0,
+                    cooldown: 0,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        // Nerfed Batteries (Only 2 batteries across the whole map!) & Adrenaline & Glass Traps
+        let batPlaced = 0;
+        let adrPlaced = 0;
+        let glassPlaced = 0;
+        for (const c of walkable) {
+            const k = `${c.x},${c.y}`;
+            if (usedKeys.has(k)) continue;
+            if (batPlaced < 2) {
+                usedKeys.add(k);
+                gameState.batteries.push({
+                    x: c.x + 0.5,
+                    y: c.y + 0.5,
+                    collected: false,
+                    phase: Math.random() * Math.PI * 2
+                });
+                batPlaced++;
+            } else if (adrPlaced < 2) {
+                usedKeys.add(k);
+                gameState.adrenalines.push({
+                    x: c.x + 0.5,
+                    y: c.y + 0.5,
+                    collected: false,
+                    phase: Math.random() * Math.PI * 2
+                });
+                adrPlaced++;
+            } else if (glassPlaced < 5 && Math.hypot(c.x - 1, c.y - 1) > 3.0) {
+                usedKeys.add(k);
+                gameState.glassTraps.push({
+                    x: c.x + 0.5,
+                    y: c.y + 0.5,
+                    cooldown: 0
+                });
+                glassPlaced++;
+            }
+        }
+
+        // Place Energy Orbs
+        let powerOrbsLeft = 3;
+        for (let y = 1; y < MAP_SIZE - 1; y++) {
+            for (let x = 1; x < MAP_SIZE - 1; x++) {
+                if (MAZE_GRID[y][x] !== 0) continue;
+                if ((x === 1 && y === 1) || (x === 13 && y === 13) || (x === 13 && y === 1)) continue;
+                const k = `${x},${y}`;
+                if (usedKeys.has(k)) continue;
+
+                const isPower = powerOrbsLeft > 0 && ((x === 1 && y === 7) || (x === 13 && y === 7) || (x === 7 && y === 13) || Math.random() < 0.05);
+                if (isPower) powerOrbsLeft--;
+
+                gameState.orbs.push({
+                    x: x + 0.5,
+                    y: y + 0.5,
+                    isPower,
+                    collected: false,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        gameState.totalOrbs = gameState.orbs.length;
+        gameState.collectedOrbs = 0;
+        gameState.totalAltars = gameState.altars.length;
+        gameState.completedAltars = 0;
+        updateObjectiveHUD();
+        updateItemBadges();
+    }
+
+    function showEventToast(message, durationMs = 2600) {
+        const toast = document.getElementById('eventAlertToast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+            toast.classList.add('hidden');
+        }, durationMs);
+    }
+
+    function updateItemBadges() {
+        const flareBadge = document.getElementById('flareCountBadge');
+        if (flareBadge) flareBadge.textContent = String(gameState.flareCount);
+        const adrBadge = document.getElementById('adrenalineCountBadge');
+        if (adrBadge) adrBadge.textContent = String(gameState.adrenalineCount);
+        const decoyBadge = document.getElementById('decoyCountBadge');
+        if (decoyBadge) decoyBadge.textContent = String(gameState.decoyCount);
+    }
+
+    function triggerStrobeFlashBurst() {
+        if (gameState.mode !== 'PLAYING') return;
+        if (gameState.batteryLevel < 35) {
+            showEventToast('🔋 แบตเตอรี่ไม่พอ (ต้องใช้ 35%)');
+            return;
+        }
+        gameState.batteryLevel = Math.max(0, gameState.batteryLevel - 35);
+        gameState.strobeFlashOverlay = 1.0;
+        playOrbCollectSound(true);
+
+        let blindedAny = false;
+        for (const b of bots) {
+            const d = Math.hypot(b.x - player.x, b.y - player.y);
+            const angleToBot = normalizeAngle(Math.atan2(b.y - player.y, b.x - player.x) - player.angle);
+            if (d <= 5.5 && Math.abs(angleToBot) < 0.85 && hasLineOfSight(player.x, player.y, b.x, b.y)) {
+                blindedAny = true;
+            }
+        }
+
+        if (blindedAny) {
+            gameState.botStunTimer = Math.max(gameState.botStunTimer, 2.8);
+            showEventToast('📸 แสงแฟลชจ้า! ผีชะงักตาพร่า 2.8 วินาที!');
+        } else {
+            showEventToast('📸 ยิงแฟลชแสงจ้า! (ผีอยู่นอกระยะสายตา)');
+        }
+    }
+
+    function throwNoiseDecoy() {
+        if (gameState.mode !== 'PLAYING' || gameState.decoyCount <= 0) return;
+        gameState.decoyCount--;
+        updateItemBadges();
+
+        let tx = player.x;
+        let ty = player.y;
+        const step = 0.25;
+        for (let dist = 0.5; dist <= 3.5; dist += step) {
+            const nx = player.x + Math.cos(player.angle) * dist;
+            const ny = player.y + Math.sin(player.angle) * dist;
+            if (canMoveTo(nx, ny, 0.2)) {
+                tx = nx;
+                ty = ny;
+            } else {
+                break;
+            }
+        }
+
+        gameState.noiseDecoys.push({
+            x: tx,
+            y: ty,
+            life: 8.5,
+            phase: 0
+        });
+        playOrbCollectSound(false);
+        showEventToast('📻 โยนวิทยุล่อเสียงไปแล้ว!');
+    }
+
+    function deployFlareTrap() {
+        if (gameState.mode !== 'PLAYING' || gameState.flareCount <= 0) return;
+        gameState.flareCount--;
+        updateItemBadges();
+        gameState.flareTraps.push({
+            x: player.x,
+            y: player.y,
+            life: 18.0,
+            phase: 0
+        });
+        playOrbCollectSound(true);
+        showEventToast('🧨 วางพลุกับดักแล้ว');
+    }
+
+    function useAdrenalineBoost() {
+        if (gameState.mode !== 'PLAYING' || gameState.adrenalineCount <= 0) return;
+        gameState.adrenalineCount--;
+        gameState.adrenalineActiveTimer = 5.5;
+        player.stamina = 100;
+        updateItemBadges();
+        playOrbCollectSound(true);
+        showEventToast('💉 ฉีดยาชูกำลัง! วิ่งเร็วไม่จำกัด 5.5s');
+    }
+
+    function toggleFlashlight() {
+        if (gameState.mode !== 'PLAYING') return;
+        if (!gameState.flashlightOn && gameState.batteryLevel <= 0) {
+            showEventToast('🔋 แบตเตอรี่หมด! หาถ่านไฟฉายเพิ่ม');
+            return;
+        }
+        gameState.flashlightOn = !gameState.flashlightOn;
+        const badge = document.getElementById('flashlightStateBadge');
+        if (badge) {
+            badge.textContent = gameState.flashlightOn ? 'ON' : 'OFF';
+            badge.className = gameState.flashlightOn
+                ? 'text-[10px] font-bold mt-1 text-amber-200 tracking-wider pointer-events-none'
+                : 'text-[10px] font-bold mt-1 text-zinc-400 tracking-wider pointer-events-none';
+        }
+    }
+
+    function toggleSprintState() {
+        if (gameState.mode !== 'PLAYING') return;
+        if (!player.isSprinting && player.stamina <= 10) return;
+        player.isSprinting = !player.isSprinting;
+        updateSprintButtonVisual();
+    }
+
+    function updateSprintButtonVisual() {
+        const btn = document.getElementById('btnSprintHold');
+        if (!btn) return;
+        if (player.isSprinting) {
+            btn.classList.add('bg-red-600/80', 'border-amber-300', 'btn-active-glow');
+        } else {
+            btn.classList.remove('bg-red-600/80', 'border-amber-300', 'btn-active-glow');
+        }
+    }
+
+    function toggleBgmMute() {
+        gameState.bgmEnabled = !gameState.bgmEnabled;
+        const btn = document.getElementById('btnToggleBgm');
+        if (btn) btn.textContent = gameState.bgmEnabled ? '🎼 ON' : '🔇 OFF';
+    }
+
+    function updateObjectiveHUD() {
+        const el = document.getElementById('orbCounter');
+        const altarEl = document.getElementById('altarCounter');
+        const titleEl = document.getElementById('objectiveTitleText');
+        const dotEl = document.getElementById('objectiveDot');
+        const exitBanner = document.getElementById('exitBannerBadge');
+
+        if (gameState.gameVariant === 'ENDLESS') {
+            if (titleEl) titleEl.textContent = 'ENDLESS // SURVIVE';
+            if (dotEl) dotEl.className = 'inline-block w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#c084fc]';
+            if (el) el.textContent = `${gameState.collectedOrbs} ORBS`;
+            if (altarEl) altarEl.textContent = '∞';
+            if (exitBanner) exitBanner.classList.add('hidden');
+            return;
+        }
+
+        if (altarEl) altarEl.textContent = `${gameState.completedAltars} / ${gameState.totalAltars}`;
+
+        if (gameState.exitPortal.unlocked) {
+            if (titleEl) titleEl.textContent = 'FINAL // REACH THE EXIT';
+            if (dotEl) {
+                dotEl.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]';
+            }
+            if (el) {
+                const distExit = Math.hypot(gameState.exitPortal.x - player.x, gameState.exitPortal.y - player.y);
+                el.textContent = `${distExit.toFixed(1)}m`;
+            }
+            if (exitBanner) exitBanner.classList.remove('hidden');
+        } else {
+            if (titleEl) titleEl.textContent = 'OBJECTIVE // ESCAPE';
+            if (dotEl) {
+                dotEl.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]';
+            }
+            if (el) {
+                el.textContent = `${gameState.collectedOrbs} / ${gameState.totalOrbs}`;
+            }
+            if (exitBanner) exitBanner.classList.add('hidden');
+        }
+    }
+
+    function isWalkableTile(tx, ty, isBotEntity = false) {
+        if (tx < 0 || ty < 0 || tx >= MAP_SIZE || ty >= MAP_SIZE) return false;
+        if (MAZE_GRID[ty][tx] !== 0) return false;
+        if (isBotEntity) {
+            for (const gate of gameState.blastGates) {
+                if (gate.closedTimer > 0 && gate.cellX === tx && gate.cellY === ty) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    function canMoveTo(nx, ny, radius = 0.26, isBotEntity = false) {
+        return (
+            isWalkableTile(Math.floor(nx - radius), Math.floor(ny - radius), isBotEntity) &&
+            isWalkableTile(Math.floor(nx + radius), Math.floor(ny - radius), isBotEntity) &&
+            isWalkableTile(Math.floor(nx - radius), Math.floor(ny + radius), isBotEntity) &&
+            isWalkableTile(Math.floor(nx + radius), Math.floor(ny + radius), isBotEntity)
+        );
+    }
+
+    function hasLineOfSight(x1, y1, x2, y2) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.ceil(dist * 4);
+        for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            const cx = Math.floor(x1 + (x2 - x1) * t);
+            const cy = Math.floor(y1 + (y2 - y1) * t);
+            if (!isWalkableTile(cx, cy, false)) return false;
+        }
+        return true;
+    }
+
+    function computeBFSPath(startX, startY, goalX, goalY, isBotEntity = true) {
+        const sx = Math.floor(startX);
+        const sy = Math.floor(startY);
+        const gx = Math.floor(goalX);
+        const gy = Math.floor(goalY);
+
+        if (sx === gx && sy === gy) return [{ x: goalX, y: goalY }];
+
+        const queue = [{ x: sx, y: sy }];
+        const visited = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(false));
+        const parent = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(null));
+
+        if (!isWalkableTile(sx, sy, false)) return [];
+        visited[sy][sx] = true;
+
+        const dirs = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 }
+        ];
+
+        let iter = 0;
+        let found = false;
+        while (queue.length > 0 && iter < 500) {
+            iter++;
+            const curr = queue.shift();
+            if (curr.x === gx && curr.y === gy) {
+                found = true;
+                break;
+            }
+            for (const d of dirs) {
+                const nx = curr.x + d.dx;
+                const ny = curr.y + d.dy;
+                if (isWalkableTile(nx, ny, isBotEntity) && !visited[ny][nx]) {
+                    visited[ny][nx] = true;
+                    parent[ny][nx] = curr;
+                    queue.push({ x: nx, y: ny });
+                }
+            }
+        }
+
+        if (!found) return [];
+
+        const path = [];
+        let trace = { x: gx, y: gy };
+        while (trace && !(trace.x === sx && trace.y === sy)) {
+            path.push({ x: trace.x + 0.5, y: trace.y + 0.5 });
+            trace = parent[trace.y][trace.x];
+        }
+        path.reverse();
+        return path;
+    }
+
+    function triggerBotAmbushTeleport() {
+        const walkable = collectWalkableCells();
+        let bestCell = null;
+        for (const c of walkable) {
+            const d = Math.hypot(c.x + 0.5 - player.x, c.y + 0.5 - player.y);
+            if (d >= 5.2 && d <= 8.5 && !hasLineOfSight(player.x, player.y, c.x + 0.5, c.y + 0.5)) {
+                bestCell = c;
+                break;
+            }
+        }
+        if (bestCell) {
+            bot.x = bestCell.x + 0.5;
+            bot.y = bestCell.y + 0.5;
+            bot.currentPath = computeBFSPath(bot.x, bot.y, player.x, player.y, true);
+            playAmbushWarningSound();
+            showEventToast('⚠️ สัญญาณมิติบิดเบี้ยว... มันวาร์ปมาดักทางข้างหน้า!');
+        }
+    }
+
+    function spawnHallucinationPhantom() {
+        const walkable = collectWalkableCells();
+        for (let i = 0; i < 15; i++) {
+            const c = walkable[Math.floor(Math.random() * walkable.length)];
+            const px = c.x + 0.5;
+            const py = c.y + 0.5;
+            const d = Math.hypot(px - player.x, py - player.y);
+            if (d > 3.2 && d < 7.0) {
+                gameState.hallucinations.push({
+                    x: px,
+                    y: py,
+                    life: 5.5,
+                    alpha: 0.72
+                });
+                break;
+            }
+        }
+    }
+
+    // ========================================================================
+    // 4. GAME LIFECYCLE & JUMPSCARE SEQUENCE
+    // ========================================================================
+    function startNewGame() {
+        primeHtmlAudioElementsOnGesture();
+        stopAllGitHubAudioTracks();
+
+        MAZE_GRID = generateProceduralMaze();
+        initMazeEntities();
+
+        player.x = 1.5;
+        player.y = 1.5;
+        player.angle = 0.25;
+        player.pitch = 0;
+        player.stamina = 100;
+        player.isSprinting = false;
+        player.isMoving = false;
+        updateSprintButtonVisual();
+
+        const isNightmare = gameState.difficulty === 'NIGHTMARE';
+        const baseBotSpeed = isNightmare ? 2.15 : 1.90;
+
+        bots = [createBotEntity(13.5, 13.5, baseBotSpeed, false)];
+        if (gameState.gameVariant === 'TWIN') {
+            bots.push(createBotEntity(1.5, 13.5, baseBotSpeed * 0.94, true));
+        }
+        bot = bots[0];
+        for (const b of bots) {
+            b.currentPath = computeBFSPath(b.x, b.y, player.x, player.y, true);
+        }
+
+        gameState.soundInterval = 5.0;
+        gameState.soundTimer = 5.0;
+        gameState.phonkModeActive = false;
+        gameState.survivalTime = 0;
+        gameState.botStunTimer = 0;
+        gameState.botEnraged = false;
+        gameState.ambushCooldown = isNightmare ? 20.0 : 28.0;
+        gameState.hallucinationTimer = 8.0;
+        gameState.flashlightOn = true;
+        gameState.batteryLevel = 100;
+        gameState.strobeFlashOverlay = 0;
+        gameState.screenShake = 0;
+        gameState.jumpscareTimer = 0;
+        gameState.mode = 'PLAYING';
+
+        const flashBadge = document.getElementById('flashlightStateBadge');
+        if (flashBadge) {
+            flashBadge.textContent = 'ON';
+            flashBadge.className = 'text-[10px] font-bold mt-1 text-amber-200 tracking-wider pointer-events-none';
+        }
+        document.getElementById('enrageBannerBadge')?.classList.add('hidden');
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        document.getElementById('victoryScreen').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+
+        playBotChasingSound(false);
+    }
+
+    function pauseGame() {
+        if (gameState.mode !== 'PLAYING') return;
+        gameState.mode = 'PAUSED';
+        document.getElementById('pauseModal').classList.remove('hidden');
+    }
+
+    function resumeGame() {
+        if (gameState.mode !== 'PAUSED') return;
+        gameState.mode = 'PLAYING';
+        gameState.lastFrameTime = performance.now();
+        document.getElementById('pauseModal').classList.add('hidden');
+    }
+
+    function returnToMainMenu() {
+        stopAllGitHubAudioTracks();
+        gameState.mode = 'MENU';
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        document.getElementById('victoryScreen').classList.add('hidden');
+        document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    function triggerJumpscareSequence(catchingBot = bot) {
+        if (gameState.mode === 'JUMPSCARE' || gameState.mode === 'GAMEOVER') return;
+
+        bot = catchingBot || bots[0];
+        gameState.mode = 'JUMPSCARE';
+        gameState.jumpscareTimer = 0;
+        gameState.jumpscareStartDist = Math.max(0.75, Math.hypot(bot.x - player.x, bot.y - player.y));
+        gameState.jumpscareStartAngle = player.angle;
+        gameState.jumpscareStartPitch = player.pitch;
+
+        document.getElementById('hudLayer').classList.add('hidden');
+        playJumpscareMemeAudio();
+    }
+
+    function finalizeGameOverScreen() {
+        gameState.mode = 'GAMEOVER';
+        const earnedShards = Math.max(5, gameState.collectedOrbs + Math.floor(gameState.survivalTime / 6));
+        gameState.soulShards += earnedShards;
+        saveProgressionData();
+
+        const summaryEl = document.getElementById('deathSummaryText');
+        if (summaryEl) {
+            summaryEl.textContent = `โหมด ${gameState.gameVariant} (${gameState.difficulty}) • รอด ${gameState.survivalTime.toFixed(1)}s • รับ +${earnedShards} 💎 Soul Shards`;
+        }
+        document.getElementById('gameOverScreen').classList.remove('hidden');
+    }
+
+    function triggerVictory() {
+        if (gameState.mode === 'VICTORY') return;
+        gameState.mode = 'VICTORY';
+        stopAllGitHubAudioTracks();
+        saveBestEscapeTime(gameState.survivalTime);
+
+        const earnedShards = 25 + gameState.collectedOrbs + (gameState.difficulty === 'NIGHTMARE' ? 30 : 0);
+        gameState.soulShards += earnedShards;
+        saveProgressionData();
+
+        document.getElementById('hudLayer').classList.add('hidden');
+        const winText = document.getElementById('winSummaryText');
+        if (winText) {
+            winText.textContent = `คุณปลดผนึกแท่นบูชาครบ 3 จุด หนีรอดได้ในเวลา ${gameState.survivalTime.toFixed(1)} วินาที และได้รับ +${earnedShards} 💎 Soul Shards!`;
+        }
+        document.getElementById('victoryScreen').classList.remove('hidden');
+    }
+
+    // ========================================================================
+    // 5. SIMULATION UPDATE
+    // ========================================================================
+    function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+    }
+
+    function checkUnlockExitCondition() {
+        if (gameState.gameVariant === 'ENDLESS') {
+            const uncollected = gameState.orbs.filter(o => !o.collected).length;
+            if (uncollected <= 5) {
+                for (const orb of gameState.orbs) {
+                    if (orb.collected && Math.hypot(orb.x - player.x, orb.y - player.y) > 3.5) {
+                        orb.collected = false;
+                    }
+                }
+            }
+            return;
+        }
+
+        const remainingOrbs = Math.max(0, gameState.totalOrbs - gameState.collectedOrbs);
+
+        if (
+            !gameState.exitPortal.unlocked &&
+            gameState.collectedOrbs >= gameState.totalOrbs &&
+            gameState.completedAltars >= gameState.totalAltars
+        ) {
+            gameState.exitPortal.unlocked = true;
+            playOrbCollectSound(true);
+            showEventToast('🚪 ประตูทางออกเปิดแล้ว! รีบไปที่จุดสีเขียว!', 4000);
+        }
+
+        if (!gameState.phonkModeActive && remainingOrbs <= 10) {
+            gameState.botEnraged = true;
+            activateFinalTenOrbsPhonkMode();
+            document.getElementById('enrageBannerBadge')?.classList.remove('hidden');
+            const flash = document.getElementById('enrageFlashOverlay');
+            if (flash) {
+                flash.style.opacity = '1';
+                setTimeout(() => (flash.style.opacity = '0'), 650);
+            }
+            showEventToast('🔥 เหลือ 10 ลูกแก้วสุดท้าย! มันกำลังคลั่ง!', 3800);
+        }
+    }
+
+    function updateSimulation(dt) {
+        if (gameState.mode === 'MENU') {
+            player.angle += dt * 0.16;
+            return;
+        }
+
+        if (gameState.mode === 'JUMPSCARE') {
+            gameState.jumpscareTimer += dt;
+            const t = Math.min(1, gameState.jumpscareTimer / 1.45);
+            const targetAngle = Math.atan2(bot.y - player.y, bot.x - player.x);
+            player.angle += normalizeAngle(targetAngle - player.angle) * Math.min(1, dt * 18);
+            player.pitch *= 0.85;
+
+            // Lunge bot right into player's camera
+            const lungeDist = gameState.jumpscareStartDist * (1 - t) + 0.36 * t;
+            bot.x = player.x + Math.cos(targetAngle) * lungeDist;
+            bot.y = player.y + Math.sin(targetAngle) * lungeDist;
+            gameState.screenShake = 14 + t * 18;
+            gameState.flashlightOn = Math.floor(gameState.jumpscareTimer * 18) % 2 === 0;
+
+            if (gameState.jumpscareTimer >= 1.65) {
+                gameState.screenShake = 0;
+                finalizeGameOverScreen();
+            }
+            return;
+        }
+
+        if (gameState.mode !== 'PLAYING') return;
+
+        gameState.survivalTime += dt;
+        const timerEl = document.getElementById('survivalTimerText');
+        if (timerEl) timerEl.textContent = formatTimeMMSS(gameState.survivalTime);
+
+        // 5-second periodic audio timer (disabled when Phonk mode is active)
+        if (!gameState.phonkModeActive) {
+            gameState.soundTimer -= dt;
+            if (gameState.soundTimer <= 0) {
+                gameState.soundTimer = gameState.soundInterval;
+                playBotChasingSound(false);
+            }
+        }
+
+        const remainingOrbs = Math.max(0, gameState.totalOrbs - gameState.collectedOrbs);
+        const isFinalTenOrbs = gameState.gameVariant !== 'ENDLESS' && remainingOrbs <= 10;
+
+        if (gameState.strobeFlashOverlay > 0) {
+            gameState.strobeFlashOverlay = Math.max(0, gameState.strobeFlashOverlay - dt * 2.8);
+        }
+
+        if (gameState.adrenalineActiveTimer > 0) {
+            gameState.adrenalineActiveTimer = Math.max(0, gameState.adrenalineActiveTimer - dt);
+            player.stamina = 100;
+        }
+
+        if (gameState.flashlightOn) {
+            const perkDrainMult = gameState.selectedPerk === 'TECH' ? 0.62 : 1.0;
+            const drainRate = (gameState.difficulty === 'NIGHTMARE' ? 1.95 : 1.45) * perkDrainMult;
+            gameState.batteryLevel = Math.max(0, gameState.batteryLevel - drainRate * dt);
+            if (gameState.batteryLevel <= 0) {
+                gameState.flashlightOn = false;
+                const badge = document.getElementById('flashlightStateBadge');
+                if (badge) {
+                    badge.textContent = 'EMPTY';
+                    badge.className = 'text-[10px] font-bold mt-1 text-red-400 tracking-wider pointer-events-none';
+                }
+            }
+        }
+        const batBar = document.getElementById('batteryBar');
+        const batText = document.getElementById('batteryPercentText');
+        if (batBar) batBar.style.width = `${gameState.batteryLevel}%`;
+        if (batText) batText.textContent = `${Math.round(gameState.batteryLevel)}%`;
+
+        // Player Movement & Stamina
+        let forwardInput = 0;
+        let strafeInput = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) forwardInput += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
+        if (keys['KeyA']) strafeInput -= 1;
+        if (keys['KeyD']) strafeInput += 1;
+        if (keys['ArrowLeft']) player.angle -= 2.2 * dt;
+        if (keys['ArrowRight']) player.angle += 2.2 * dt;
+
+        if (joystickState.active) {
+            forwardInput -= joystickState.dy;
+            strafeInput += joystickState.dx;
+        }
+
+        const mag = Math.hypot(forwardInput, strafeInput);
+        if (mag > 1) {
+            forwardInput /= mag;
+            strafeInput /= mag;
+        }
+        player.isMoving = mag > 0.08;
+
+        if (player.isSprinting && player.isMoving && gameState.adrenalineActiveTimer <= 0) {
+            player.stamina = Math.max(0, player.stamina - 24 * dt);
+            if (player.stamina <= 0) {
+                player.isSprinting = false;
+                updateSprintButtonVisual();
+            }
+        } else if (!player.isSprinting) {
+            const regen = gameState.selectedPerk === 'NINJA' ? 22 : 16;
+            player.stamina = Math.min(100, player.stamina + regen * dt);
+        }
+
+        const stamBar = document.getElementById('staminaBar');
+        const stamText = document.getElementById('staminaPercentText');
+        if (stamBar) stamBar.style.width = `${player.stamina}%`;
+        if (stamText) stamText.textContent = `${Math.round(player.stamina)}%`;
+
+        const boostMult = (gameState.adrenalineActiveTimer > 0 ? 1.22 : 1.0) * (gameState.selectedPerk === 'NINJA' ? 1.12 : 1.0);
+        const currentSpeed = (player.isSprinting ? player.sprintSpeed : player.walkSpeed) * boostMult;
+        const cosA = Math.cos(player.angle);
+        const sinA = Math.sin(player.angle);
+
+        const moveX = (cosA * forwardInput - sinA * strafeInput) * currentSpeed * dt;
+        const moveY = (sinA * forwardInput + cosA * strafeInput) * currentSpeed * dt;
+
+        if (canMoveTo(player.x + moveX, player.y, 0.26, false)) player.x += moveX;
+        if (canMoveTo(player.x, player.y + moveY, 0.26, false)) player.y += moveY;
+
+        if (player.isMoving) {
+            player.bobPhase += dt * (player.isSprinting ? 13 : 8.5);
+            player.bobOffset = Math.sin(player.bobPhase) * (player.isSprinting ? 7.5 : 4.2);
+        } else {
+            player.bobOffset *= 0.85;
+        }
+
+        // Blast Gate Switch Activation
+        let activeClosedGateTimer = 0;
+        for (const gate of gameState.blastGates) {
+            gate.phase += dt * 3.0;
+            if (gate.closedTimer > 0) {
+                gate.closedTimer = Math.max(0, gate.closedTimer - dt);
+                activeClosedGateTimer = Math.max(activeClosedGateTimer, gate.closedTimer);
+            }
+            if (gate.cooldown > 0) {
+                gate.cooldown = Math.max(0, gate.cooldown - dt);
+            }
+            const dGate = Math.hypot(gate.x - player.x, gate.y - player.y);
+            if (dGate < 0.55 && gate.closedTimer <= 0 && gate.cooldown <= 0) {
+                gate.closedTimer = 10.0;
+                gate.cooldown = 22.0;
+                playOrbCollectSound(true);
+                showEventToast('🚧 ประตูเหล็กนิรภัยปิดกั้นทางเดิน 10 วินาที!');
+            }
+        }
+        const blastBadge = document.getElementById('blastDoorBadge');
+        const blastTimerText = document.getElementById('blastDoorTimerText');
+        if (activeClosedGateTimer > 0) {
+            blastBadge?.classList.remove('hidden');
+            if (blastTimerText) blastTimerText.textContent = activeClosedGateTimer.toFixed(1);
+        } else {
+            blastBadge?.classList.add('hidden');
+        }
+
+        // Glass Shard Floor Traps
+        for (const glass of gameState.glassTraps) {
+            if (glass.cooldown > 0) {
+                glass.cooldown = Math.max(0, glass.cooldown - dt);
+                continue;
+            }
+            if (Math.hypot(glass.x - player.x, glass.y - player.y) < 0.45 && player.isMoving) {
+                glass.cooldown = 8.0;
+                if (gameState.selectedPerk !== 'NINJA') {
+                    playAmbushWarningSound();
+                    showEventToast('💥 เหยียบเศษแก้วเสียงดัง! ผีรู้ตำแหน่งคุณแล้ว!');
+                    for (const b of bots) {
+                        b.alertState = 'HUNTING';
+                        b.currentPath = computeBFSPath(b.x, b.y, player.x, player.y, true);
+                    }
+                }
+            }
+        }
+
+        // Ritual Altars
+        let activeAltar = null;
+        const altarRequiredTime = gameState.selectedPerk === 'TECH' ? 1.8 : 3.0;
+        for (const altar of gameState.altars) {
+            altar.phase += dt * 3.0;
+            if (altar.completed) continue;
+            const d = Math.hypot(altar.x - player.x, altar.y - player.y);
+            if (d < 0.72) {
+                activeAltar = altar;
+                altar.progress = Math.min(altarRequiredTime, altar.progress + dt);
+                if (altar.progress >= altarRequiredTime) {
+                    altar.completed = true;
+                    gameState.completedAltars++;
+                    playOrbCollectSound(true);
+                    showEventToast(`🔮 ปลดผนึกแท่นสีม่วงแล้ว (${gameState.completedAltars}/${gameState.totalAltars})`);
+                    checkUnlockExitCondition();
+                    updateObjectiveHUD();
+                }
+            } else if (altar.progress > 0) {
+                altar.progress = Math.max(0, altar.progress - dt * 0.45);
+            }
+        }
+
+        const altarBox = document.getElementById('altarProgressBox');
+        const altarBar = document.getElementById('altarProgressBar');
+        if (activeAltar && !activeAltar.completed) {
+            altarBox?.classList.remove('hidden');
+            if (altarBar) altarBar.style.width = `${(activeAltar.progress / altarRequiredTime) * 100}%`;
+        } else {
+            altarBox?.classList.add('hidden');
+        }
+
+        // Orbs
+        for (const orb of gameState.orbs) {
+            if (orb.collected) continue;
+            orb.phase += dt * 3.5;
+            if (Math.hypot(orb.x - player.x, orb.y - player.y) < 0.55) {
+                orb.collected = true;
+                gameState.collectedOrbs++;
+                playOrbCollectSound(orb.isPower);
+
+                if (orb.isPower) {
+                    gameState.botStunTimer = 5.0;
+                    const stunOverlay = document.getElementById('stunOverlay');
+                    if (stunOverlay) {
+                        stunOverlay.style.opacity = '1';
+                        setTimeout(() => (stunOverlay.style.opacity = '0'), 350);
+                    }
+                }
+                checkUnlockExitCondition();
+                updateObjectiveHUD();
+            }
+        }
+
+        // Nerfed Battery Pickup (+28% battery)
+        for (const bat of gameState.batteries) {
+            if (bat.collected) continue;
+            bat.phase += dt * 3.2;
+            if (Math.hypot(bat.x - player.x, bat.y - player.y) < 0.55) {
+                bat.collected = true;
+                gameState.batteryLevel = Math.min(100, gameState.batteryLevel + 28);
+                if (!gameState.flashlightOn) {
+                    gameState.flashlightOn = true;
+                    const badge = document.getElementById('flashlightStateBadge');
+                    if (badge) {
+                        badge.textContent = 'ON';
+                        badge.className = 'text-[10px] font-bold mt-1 text-amber-200 tracking-wider pointer-events-none';
+                    }
+                }
+                playOrbCollectSound(false);
+                showEventToast('🔋 เก็บถ่านสำรอง (+28% แบตเตอรี่)');
+            }
+        }
+
+        // Adrenaline Pickup
+        for (const adr of gameState.adrenalines) {
+            if (adr.collected) continue;
+            adr.phase += dt * 3.6;
+            if (Math.hypot(adr.x - player.x, adr.y - player.y) < 0.55) {
+                adr.collected = true;
+                gameState.adrenalineCount++;
+                updateItemBadges();
+                playOrbCollectSound(true);
+                showEventToast('💉 เก็บยาชูกำลัง +1');
+            }
+        }
+
+        // Exit Portal Check
+        if (gameState.exitPortal.unlocked && gameState.gameVariant !== 'ENDLESS') {
+            gameState.exitPortal.phase += dt * 4.5;
+            updateObjectiveHUD();
+            if (Math.hypot(gameState.exitPortal.x - player.x, gameState.exitPortal.y - player.y) < 0.68) {
+                triggerVictory();
+                return;
+            }
+        }
+
+        // Noise Decoys
+        for (let i = gameState.noiseDecoys.length - 1; i >= 0; i--) {
+            const decoy = gameState.noiseDecoys[i];
+            decoy.life -= dt;
+            decoy.phase += dt * 10;
+            if (decoy.life <= 0) {
+                gameState.noiseDecoys.splice(i, 1);
+            }
+        }
+
+        // Flare Traps
+        for (let i = gameState.flareTraps.length - 1; i >= 0; i--) {
+            const trap = gameState.flareTraps[i];
+            trap.life -= dt;
+            trap.phase += dt * 8;
+            if (trap.life <= 0) {
+                gameState.flareTraps.splice(i, 1);
+                continue;
+            }
+            if (gameState.botStunTimer <= 0) {
+                for (const b of bots) {
+                    if (Math.hypot(trap.x - b.x, trap.y - b.y) < 0.68) {
+                        gameState.botStunTimer = 4.5;
+                        gameState.flareTraps.splice(i, 1);
+                        playOrbCollectSound(true);
+                        showEventToast('⚡ พลุกับดักทำงาน! หยุดการเคลื่อนไหว 4.5s');
+                        const stunOverlay = document.getElementById('stunOverlay');
+                        if (stunOverlay) {
+                            stunOverlay.style.opacity = '1';
+                            setTimeout(() => (stunOverlay.style.opacity = '0'), 350);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        const distToBot = getNearestBotDistance();
+        updateDynamicSoundtrack(dt, distToBot);
+
+        // Ghost Footprints
+        gameState.footprintSpawnTimer -= dt;
+        if (gameState.footprintSpawnTimer <= 0) {
+            gameState.footprintSpawnTimer = 0.45;
+            for (const b of bots) {
+                gameState.ghostFootprints.push({ x: b.x, y: b.y, life: 9.0 });
+            }
+        }
+        for (let i = gameState.ghostFootprints.length - 1; i >= 0; i--) {
+            gameState.ghostFootprints[i].life -= dt;
+            if (gameState.ghostFootprints[i].life <= 0) {
+                gameState.ghostFootprints.splice(i, 1);
+            }
+        }
+
+        // Hallucinations
+        gameState.hallucinationTimer -= dt;
+        if (gameState.hallucinationTimer <= 0) {
+            gameState.hallucinationTimer = gameState.difficulty === 'NIGHTMARE' ? 6.5 : 10.5;
+            if ((distToBot < 7.5 || gameState.batteryLevel < 45) && gameState.hallucinations.length < 2) {
+                spawnHallucinationPhantom();
+            }
+        }
+
+        for (let i = gameState.hallucinations.length - 1; i >= 0; i--) {
+            const hPhantom = gameState.hallucinations[i];
+            hPhantom.life -= dt;
+            const d = Math.hypot(hPhantom.x - player.x, hPhantom.y - player.y);
+            const angleToPhantom = normalizeAngle(Math.atan2(hPhantom.y - player.y, hPhantom.x - player.x) - player.angle);
+
+            if (gameState.flashlightOn && Math.abs(angleToPhantom) < 0.25 && d < 6.5 && hasLineOfSight(player.x, player.y, hPhantom.x, hPhantom.y)) {
+                hPhantom.life -= dt * 6.0;
+            }
+            if (hPhantom.life <= 0 || d < 0.8) {
+                gameState.hallucinations.splice(i, 1);
+            }
+        }
+
+        const anyBotSeesPlayer = bots.some(b => hasLineOfSight(b.x, b.y, player.x, player.y));
+        const isHiddenInDark =
+            !gameState.flashlightOn &&
+            !player.isSprinting &&
+            !anyBotSeesPlayer &&
+            distToBot > 2.2;
+
+        const stealthStatusEl = document.getElementById('stealthStatusText');
+        if (stealthStatusEl) {
+            if (isHiddenInDark) {
+                stealthStatusEl.textContent = '🌑 HIDDEN';
+                stealthStatusEl.className = 'glass-hud border-emerald-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold text-emerald-400';
+            } else if (gameState.flashlightOn) {
+                stealthStatusEl.textContent = '🔦 LIT';
+                stealthStatusEl.className = 'glass-hud px-3 py-1.5 rounded-xl text-[11px] font-bold text-amber-300';
+            } else {
+                stealthStatusEl.textContent = '👣 DIM';
+                stealthStatusEl.className = 'glass-hud px-3 py-1.5 rounded-xl text-[11px] font-bold text-sky-300';
+            }
+        }
+
+        if (distToBot > 9.5 && gameState.botStunTimer <= 0) {
+            gameState.ambushCooldown -= dt;
+            if (gameState.ambushCooldown <= 0) {
+                gameState.ambushCooldown = gameState.difficulty === 'NIGHTMARE' ? 18.0 : 25.0;
+                triggerBotAmbushTeleport();
+            }
+        }
+
+        const stunBadge = document.getElementById('stunStatusBadge');
+        const stunTimerText = document.getElementById('stunTimerText');
+        if (gameState.botStunTimer > 0) {
+            gameState.botStunTimer = Math.max(0, gameState.botStunTimer - dt);
+            if (stunBadge) stunBadge.classList.remove('hidden');
+            if (stunTimerText) stunTimerText.textContent = gameState.botStunTimer.toFixed(1);
+        } else {
+            if (stunBadge) stunBadge.classList.add('hidden');
+            const endlessEscalation = gameState.gameVariant === 'ENDLESS' ? Math.min(0.45, gameState.survivalTime * 0.0025) : 0;
+
+            for (const b of bots) {
+                b.hoverPhase += dt * (gameState.botEnraged ? 9 : 6);
+                b.repathTimer -= dt;
+
+                let activeDecoy = null;
+                for (const decoy of gameState.noiseDecoys) {
+                    if (Math.hypot(decoy.x - b.x, decoy.y - b.y) < 10.0) {
+                        activeDecoy = decoy;
+                        break;
+                    }
+                }
+
+                if (b.repathTimer <= 0 || b.currentPath.length === 0) {
+                    b.repathTimer = 0.4;
+                    if (activeDecoy) {
+                        b.alertState = 'DECOY';
+                        b.currentPath = computeBFSPath(b.x, b.y, activeDecoy.x, activeDecoy.y, true);
+                    } else if (isHiddenInDark) {
+                        b.alertState = 'SEARCHING';
+                        if (Math.hypot(b.patrolTarget.x - b.x, b.patrolTarget.y - b.y) < 1.0) {
+                            const cells = collectWalkableCells();
+                            const pick = cells[Math.floor(Math.random() * cells.length)] || { x: 7, y: 7 };
+                            b.patrolTarget = { x: pick.x + 0.5, y: pick.y + 0.5 };
+                        }
+                        b.currentPath = computeBFSPath(b.x, b.y, b.patrolTarget.x, b.patrolTarget.y, true);
+                    } else {
+                        b.alertState = 'HUNTING';
+                        b.currentPath = computeBFSPath(b.x, b.y, player.x, player.y, true);
+                    }
+                }
+
+                const enrageMult = gameState.botEnraged ? 1.24 : 1.0;
+                const stealthSpeedMult = isHiddenInDark && !activeDecoy ? 0.72 : 1.0;
+                const botSpeed = (b.baseSpeed + endlessEscalation) * enrageMult * stealthSpeedMult;
+
+                let targetX = activeDecoy ? activeDecoy.x : (isHiddenInDark ? b.patrolTarget.x : player.x);
+                let targetY = activeDecoy ? activeDecoy.y : (isHiddenInDark ? b.patrolTarget.y : player.y);
+                if (b.currentPath.length > 0) {
+                    targetX = b.currentPath[0].x;
+                    targetY = b.currentPath[0].y;
+                    if (Math.hypot(targetX - b.x, targetY - b.y) < 0.22) {
+                        b.currentPath.shift();
+                    }
+                }
+
+                const bAngle = Math.atan2(targetY - b.y, targetX - b.x);
+                const bvx = Math.cos(bAngle) * botSpeed * dt;
+                const bvy = Math.sin(bAngle) * botSpeed * dt;
+
+                if (canMoveTo(b.x + bvx, b.y, 0.22, true)) b.x += bvx;
+                if (canMoveTo(b.x, b.y + bvy, 0.22, true)) b.y += bvy;
+
+                b.stuckTimer += dt;
+                if (b.stuckTimer >= 1.2) {
+                    const movedDist = Math.hypot(b.x - b.lastCheckX, b.y - b.lastCheckY);
+                    if (movedDist < 0.15) {
+                        const cx = Math.floor(b.x) + 0.5;
+                        const cy = Math.floor(b.y) + 0.5;
+                        if (isWalkableTile(Math.floor(cx), Math.floor(cy), false)) {
+                            b.x = cx;
+                            b.y = cy;
+                        }
+                        b.currentPath = computeBFSPath(b.x, b.y, player.x, player.y, true);
+                    }
+                    b.lastCheckX = b.x;
+                    b.lastCheckY = b.y;
+                    b.stuckTimer = 0;
+                }
+            }
+        }
+
+        const detectRange = getRadarDetectionRange();
+        const isBotInRadarRange = distToBot <= detectRange;
+        const distEl = document.getElementById('botDistanceText');
+        const heartIcon = document.getElementById('heartbeatIcon');
+        const minimapFrame = document.getElementById('minimapFrame');
+
+        if (isBotInRadarRange) {
+            if (distEl) {
+                distEl.textContent = `${distToBot.toFixed(1)}m`;
+                distEl.className = 'text-red-400 font-bold text-xs font-mono';
+            }
+            if (heartIcon) {
+                heartIcon.className = 'inline-block text-red-500 heart-thumping';
+                const animDur = Math.max(0.28, 0.75 * (distToBot / detectRange));
+                heartIcon.style.animationDuration = `${animDur.toFixed(2)}s`;
+            }
+            if (minimapFrame) {
+                minimapFrame.className = 'glass-hud border-red-500/80 rounded-2xl p-1.5 shadow-[0_0_24px_rgba(239,68,68,0.5)] transition-colors duration-200';
+            }
+        } else {
+            if (distEl) {
+                distEl.textContent = 'SAFE';
+                distEl.className = 'text-zinc-500 text-xs font-bold tracking-wider';
+            }
+            if (heartIcon) {
+                heartIcon.className = 'inline-block text-zinc-600';
+                heartIcon.style.animationDuration = '';
+            }
+            if (minimapFrame) {
+                minimapFrame.className = 'glass-hud rounded-2xl p-1.5 transition-colors duration-200';
+            }
+        }
+
+        const vignette = document.getElementById('dangerVignette');
+        const dangerRatio = Math.max(0, Math.min(1, 1 - (distToBot - 0.8) / detectRange));
+        if (vignette) {
+            vignette.style.boxShadow = `inset 0 0 ${70 + dangerRatio * 110}px rgba(220, 38, 38, ${dangerRatio * 0.78})`;
+        }
+        const proximityShake = dangerRatio > 0.55 ? (dangerRatio - 0.55) * 14 : 0;
+        const finalTenShake = isFinalTenOrbs ? (2.2 + Math.sin(performance.now() * 0.025) * 0.9) : 0;
+        gameState.screenShake = Math.max(proximityShake, finalTenShake);
+
+        if (gameState.botStunTimer <= 0) {
+            for (const b of bots) {
+                if (Math.hypot(b.x - player.x, b.y - player.y) < 0.58) {
+                    triggerJumpscareSequence(b);
+                    break;
+                }
+            }
+        }
+    }
+
+    // ========================================================================
+    // 6. 3D RAYCASTING RENDERER & FOG-OF-WAR RADAR MINIMAP
+    // ========================================================================
+    function render3DScene() {
+        if (!ctx || !canvas) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.save();
+        if (gameState.screenShake > 0.1) {
+            const sx = (Math.random() - 0.5) * gameState.screenShake;
+            const sy = (Math.random() - 0.5) * gameState.screenShake;
+            ctx.translate(sx, sy);
+        }
+
+        const horizonY = h * 0.5 + player.pitch + player.bobOffset;
+
+        // Ceiling & Floor Gradients
+        const ceilGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, horizonY));
+        ceilGrad.addColorStop(0, '#010205');
+        ceilGrad.addColorStop(1, gameState.botEnraged ? '#1c0508' : '#090d1a');
+        ctx.fillStyle = ceilGrad;
+        ctx.fillRect(0, 0, w, Math.max(0, horizonY));
+
+        const floorGrad = ctx.createLinearGradient(0, Math.max(0, horizonY), 0, h);
+        floorGrad.addColorStop(0, '#03050a');
+        floorGrad.addColorStop(1, gameState.flashlightOn ? '#13192b' : '#06080f');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, Math.max(0, horizonY), w, h - Math.max(0, horizonY));
+
+        // Raycasting Walls
+        const dirX = Math.cos(player.angle);
+        const dirY = Math.sin(player.angle);
+        const fovScale = 0.66;
+        const planeX = -dirY * fovScale;
+        const planeY = dirX * fovScale;
+
+        const numRays = Math.min(480, Math.max(200, Math.floor(w / 2.5)));
+        const colWidth = w / numRays;
+        const zBuffer = new Array(numRays);
+
+        const maxVisibleDist = gameState.flashlightOn
+            ? (gameState.difficulty === 'NIGHTMARE' ? 11.5 : 14.5)
+            : 3.2;
+
+        for (let i = 0; i < numRays; i++) {
+            const cameraX = (2 * i) / numRays - 1;
+            const rayDirX = dirX + planeX * cameraX;
+            const rayDirY = dirY + planeY * cameraX;
+
+            let mapX = Math.floor(player.x);
+            let mapY = Math.floor(player.y);
+
+            const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
+            const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
+
+            let stepX, sideDistX;
+            if (rayDirX < 0) {
+                stepX = -1;
+                sideDistX = (player.x - mapX) * deltaDistX;
+            } else {
+                stepX = 1;
+                sideDistX = (mapX + 1.0 - player.x) * deltaDistX;
+            }
+
+            let stepY, sideDistY;
+            if (rayDirY < 0) {
+                stepY = -1;
+                sideDistY = (player.y - mapY) * deltaDistY;
+            } else {
+                stepY = 1;
+                sideDistY = (mapY + 1.0 - player.y) * deltaDistY;
+            }
+
+            let hit = 0;
+            let side = 0;
+            let steps = 0;
+            while (hit === 0 && steps < 28) {
+                steps++;
+                if (sideDistX < sideDistY) {
+                    sideDistX += deltaDistX;
+                    mapX += stepX;
+                    side = 0;
+                } else {
+                    sideDistY += deltaDistY;
+                    mapY += stepY;
+                    side = 1;
+                }
+                if (mapX < 0 || mapY < 0 || mapX >= MAP_SIZE || mapY >= MAP_SIZE) {
+                    hit = 1;
+                } else if (MAZE_GRID[mapY][mapX] === 1) {
+                    hit = 1;
+                }
+            }
+
+            const perpWallDist = Math.max(0.08, side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY));
+            zBuffer[i] = perpWallDist;
+
+            let wallX = side === 0 ? (player.y + perpWallDist * rayDirY) : (player.x + perpWallDist * rayDirX);
+            wallX -= Math.floor(wallX);
+
+            const lineHeight = h / perpWallDist;
+            const drawStart = horizonY - lineHeight * 0.5;
+
+            const centerFocus = 1 - Math.min(1, Math.abs(cameraX) * 0.75);
+            let brightness = Math.max(0, 1 - perpWallDist / maxVisibleDist);
+            if (gameState.flashlightOn) {
+                brightness *= (0.45 + centerFocus * 0.75);
+            } else {
+                brightness *= 0.38;
+            }
+            if (side === 1) brightness *= 0.78;
+
+            // Brick texture shading
+            const brickPattern = (Math.floor(wallX * 4) % 2 === 0) ? 1.0 : 0.88;
+            brightness *= brickPattern;
+
+            let r, g, b;
+            if (gameState.botEnraged) {
+                r = Math.floor(155 * brightness);
+                g = Math.floor(24 * brightness);
+                b = Math.floor(32 * brightness);
+            } else {
+                r = Math.floor(28 * brightness);
+                g = Math.floor(54 * brightness);
+                b = Math.floor(118 * brightness);
+            }
+
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(i * colWidth, drawStart, colWidth + 0.8, lineHeight);
+
+            // Neon trim along top and bottom of walls
+            if (brightness > 0.08) {
+                const trimH = Math.max(2, lineHeight * 0.035);
+                ctx.fillStyle = gameState.botEnraged
+                    ? `rgba(248, 113, 113, ${brightness * 0.85})`
+                    : `rgba(56, 189, 248, ${brightness * 0.75})`;
+                ctx.fillRect(i * colWidth, drawStart, colWidth + 0.8, trimH);
+                ctx.fillRect(i * colWidth, drawStart + lineHeight - trimH, colWidth + 0.8, trimH);
+            }
+        }
+
+        // Collect 3D Sprites (Orbs, Altars, Items, Gates, Traps, Ghosts)
+        const sprites = [];
+        for (const orb of gameState.orbs) {
+            if (!orb.collected) {
+                sprites.push({
+                    type: 'ORB',
+                    x: orb.x,
+                    y: orb.y,
+                    isPower: orb.isPower,
+                    phase: orb.phase,
+                    distSq: (orb.x - player.x) ** 2 + (orb.y - player.y) ** 2
+                });
+            }
+        }
+        for (const altar of gameState.altars) {
+            sprites.push({
+                type: 'ALTAR',
+                x: altar.x,
+                y: altar.y,
+                completed: altar.completed,
+                phase: altar.phase,
+                distSq: (altar.x - player.x) ** 2 + (altar.y - player.y) ** 2
+            });
+        }
+        for (const bat of gameState.batteries) {
+            if (!bat.collected) {
+                sprites.push({
+                    type: 'BATTERY',
+                    x: bat.x,
+                    y: bat.y,
+                    phase: bat.phase,
+                    distSq: (bat.x - player.x) ** 2 + (bat.y - player.y) ** 2
+                });
+            }
+        }
+        for (const adr of gameState.adrenalines) {
+            if (!adr.collected) {
+                sprites.push({
+                    type: 'ADRENALINE',
+                    x: adr.x,
+                    y: adr.y,
+                    phase: adr.phase,
+                    distSq: (adr.x - player.x) ** 2 + (adr.y - player.y) ** 2
+                });
+            }
+        }
+        for (const trap of gameState.flareTraps) {
+            sprites.push({
+                type: 'FLARE',
+                x: trap.x,
+                y: trap.y,
+                phase: trap.phase,
+                distSq: (trap.x - player.x) ** 2 + (trap.y - player.y) ** 2
+            });
+        }
+        for (const decoy of gameState.noiseDecoys) {
+            sprites.push({
+                type: 'DECOY',
+                x: decoy.x,
+                y: decoy.y,
+                phase: decoy.phase,
+                distSq: (decoy.x - player.x) ** 2 + (decoy.y - player.y) ** 2
+            });
+        }
+        for (const glass of gameState.glassTraps) {
+            sprites.push({
+                type: 'GLASS',
+                x: glass.x,
+                y: glass.y,
+                distSq: (glass.x - player.x) ** 2 + (glass.y - player.y) ** 2
+            });
+        }
+        for (const gate of gameState.blastGates) {
+            sprites.push({
+                type: 'GATE',
+                x: gate.x,
+                y: gate.y,
+                closedTimer: gate.closedTimer,
+                phase: gate.phase,
+                distSq: (gate.x - player.x) ** 2 + (gate.y - player.y) ** 2
+            });
+        }
+        if (gameState.selectedPerk === 'TRACKER' || (gameState.flashlightOn && gameState.selectedBeam === 'UV')) {
+            for (const fp of gameState.ghostFootprints) {
+                sprites.push({
+                    type: 'FOOTPRINT',
+                    x: fp.x,
+                    y: fp.y,
+                    life: fp.life,
+                    distSq: (fp.x - player.x) ** 2 + (fp.y - player.y) ** 2
+                });
+            }
+        }
+        for (const ph of gameState.hallucinations) {
+            sprites.push({
+                type: 'PHANTOM',
+                x: ph.x,
+                y: ph.y,
+                alpha: ph.alpha,
+                distSq: (ph.x - player.x) ** 2 + (ph.y - player.y) ** 2
+            });
+        }
+        if (gameState.exitPortal.unlocked && gameState.gameVariant !== 'ENDLESS') {
+            sprites.push({
+                type: 'EXIT',
+                x: gameState.exitPortal.x,
+                y: gameState.exitPortal.y,
+                phase: gameState.exitPortal.phase,
+                distSq: (gameState.exitPortal.x - player.x) ** 2 + (gameState.exitPortal.y - player.y) ** 2
+            });
+        }
+        for (const b of bots) {
+            sprites.push({
+                type: 'BOT',
+                botRef: b,
+                x: b.x,
+                y: b.y,
+                distSq: (b.x - player.x) ** 2 + (b.y - player.y) ** 2
+            });
+        }
+
+        sprites.sort((a, b) => b.distSq - a.distSq);
+
+        const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+
+        for (const sp of sprites) {
+            const spriteX = sp.x - player.x;
+            const spriteY = sp.y - player.y;
+
+            const transformX = invDet * (dirY * spriteX - dirX * spriteY);
+            const transformY = invDet * (-planeY * spriteX + planeX * spriteY);
+
+            if (transformY <= 0.14) continue;
+
+            const spriteScreenX = (w * 0.5) * (1 + transformX / transformY);
+            const wallHAtDist = h / transformY;
+            const floorLineY = horizonY + wallHAtDist * 0.5;
+            const colIdx = Math.floor(spriteScreenX / colWidth);
+
+            const visibilityFactor = gameState.flashlightOn
+                ? Math.max(0.15, 1 - transformY / 15)
+                : Math.max(0.05, 1 - transformY / 3.4);
+
+            if (sp.type === 'ORB') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.5) continue;
+                const orbY = horizonY + Math.sin(sp.phase) * (wallHAtDist * 0.04);
+                const r = Math.max(4, wallHAtDist * (sp.isPower ? 0.12 : 0.065));
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                ctx.beginPath();
+                ctx.arc(spriteScreenX, orbY, r, 0, Math.PI * 2);
+                ctx.fillStyle = sp.isPower ? '#38bdf8' : '#fbbf24';
+                ctx.shadowColor = sp.isPower ? '#0284c7' : '#f59e0b';
+                ctx.shadowBlur = sp.isPower ? 20 : 12;
+                ctx.fill();
+                ctx.restore();
+            } else if (sp.type === 'ALTAR') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.8) continue;
+                const aw = Math.max(14, wallHAtDist * 0.34);
+                const ah = Math.max(20, wallHAtDist * 0.48);
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                const pulse = 0.5 + 0.5 * Math.sin(sp.phase);
+                const altarColor = sp.completed ? '#10b981' : '#c084fc';
+                const altarGlow = sp.completed ? '#10b981' : '#a855f7';
+
+                // Glowing purple floor rune circle
+                ctx.fillStyle = sp.completed ? 'rgba(16, 185, 129, 0.35)' : `rgba(192, 132, 252, ${0.25 + pulse * 0.25})`;
+                ctx.beginPath();
+                ctx.ellipse(spriteScreenX, floorLineY - 2, aw * 0.85, Math.max(4, aw * 0.22), 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vertical purple light pillar
+                const pillarGrad = ctx.createLinearGradient(0, floorLineY - ah * 1.4, 0, floorLineY);
+                pillarGrad.addColorStop(0, 'rgba(168, 85, 247, 0)');
+                pillarGrad.addColorStop(1, sp.completed ? 'rgba(16, 185, 129, 0.45)' : `rgba(192, 132, 252, ${0.35 + pulse * 0.25})`);
+                ctx.fillStyle = pillarGrad;
+                ctx.fillRect(spriteScreenX - aw * 0.45, floorLineY - ah * 1.4, aw * 0.9, ah * 1.4);
+
+                // Altar Frame & Floating Crystal
+                ctx.strokeStyle = altarColor;
+                ctx.lineWidth = 2.5;
+                ctx.shadowColor = altarGlow;
+                ctx.shadowBlur = 22;
+                ctx.strokeRect(spriteScreenX - aw * 0.5, floorLineY - ah, aw, ah);
+
+                // Floating diamond crystal above altar
+                const crystalY = floorLineY - ah - 10 - pulse * 6;
+                const cr = Math.max(5, aw * 0.28);
+                ctx.fillStyle = sp.completed ? '#34d399' : '#e879f9';
+                ctx.beginPath();
+                ctx.moveTo(spriteScreenX, crystalY - cr);
+                ctx.lineTo(spriteScreenX + cr * 0.75, crystalY);
+                ctx.lineTo(spriteScreenX, crystalY + cr);
+                ctx.lineTo(spriteScreenX - cr * 0.75, crystalY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Clear floating label when reasonably close
+                if (transformY < 6.5) {
+                    ctx.font = `bold ${Math.max(10, Math.min(16, Math.floor(wallHAtDist * 0.08)))}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = sp.completed ? '#6ee7b7' : '#f3e8ff';
+                    ctx.fillText(sp.completed ? '✓ UNSEALED' : '🔮 ALTAR', spriteScreenX, crystalY - cr - 6);
+                }
+                ctx.restore();
+            } else if (sp.type === 'BATTERY') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.4) continue;
+                const bw = Math.max(8, wallHAtDist * 0.13);
+                const bh = Math.max(14, wallHAtDist * 0.22);
+                const by = horizonY + wallHAtDist * 0.15 + Math.sin(sp.phase) * 4;
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                ctx.fillStyle = '#4ade80';
+                ctx.shadowColor = '#22c55e';
+                ctx.shadowBlur = 14;
+                ctx.fillRect(spriteScreenX - bw * 0.5, by - bh * 0.5, bw, bh);
+                ctx.restore();
+            } else if (sp.type === 'ADRENALINE') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.4) continue;
+                const r = Math.max(6, wallHAtDist * 0.10);
+                const ay = horizonY + wallHAtDist * 0.14 + Math.sin(sp.phase) * 4;
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                ctx.beginPath();
+                ctx.arc(spriteScreenX, ay, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#34d399';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 16;
+                ctx.fill();
+                ctx.restore();
+            } else if (sp.type === 'FLARE') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.2) continue;
+                const r = Math.max(6, wallHAtDist * (0.12 + Math.sin(sp.phase) * 0.03));
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                ctx.beginPath();
+                ctx.arc(spriteScreenX, floorLineY - wallHAtDist * 0.08, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#c084fc';
+                ctx.shadowColor = '#a855f7';
+                ctx.shadowBlur = 22;
+                ctx.fill();
+                ctx.restore();
+            } else if (sp.type === 'DECOY') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                const r = Math.max(6, wallHAtDist * (0.10 + Math.sin(sp.phase) * 0.03));
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                ctx.beginPath();
+                ctx.arc(spriteScreenX, floorLineY - wallHAtDist * 0.08, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = '#0284c7';
+                ctx.shadowBlur = 20;
+                ctx.fill();
+                ctx.restore();
+            } else if (sp.type === 'GLASS') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                if (!gameState.flashlightOn && transformY > 2.0) continue;
+                const gw = Math.max(10, wallHAtDist * 0.25);
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor * 0.75;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(spriteScreenX - gw * 0.5, floorLineY - 2, gw, 2);
+                ctx.restore();
+            } else if (sp.type === 'FOOTPRINT') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                const r = Math.max(3, wallHAtDist * 0.05);
+                ctx.save();
+                ctx.globalAlpha = Math.min(0.65, sp.life / 9.0) * visibilityFactor;
+                ctx.fillStyle = '#c084fc';
+                ctx.beginPath();
+                ctx.arc(spriteScreenX, floorLineY - 2, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else if (sp.type === 'GATE') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                const gw = Math.max(18, wallHAtDist * 0.45);
+                const gh = Math.max(36, wallHAtDist * 0.92);
+                ctx.save();
+                ctx.globalAlpha = visibilityFactor;
+                if (sp.closedTimer > 0) {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
+                    ctx.fillRect(spriteScreenX - gw * 0.5, floorLineY - gh, gw, gh);
+                    ctx.strokeStyle = '#f87171';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(spriteScreenX - gw * 0.5, floorLineY - gh, gw, gh);
+                } else {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(spriteScreenX - gw * 0.5, floorLineY - gh, gw, gh * 0.14);
+                }
+                ctx.restore();
+            } else if (sp.type === 'EXIT') {
+                if (colIdx >= 0 && colIdx < zBuffer.length && transformY >= zBuffer[colIdx]) continue;
+                const portalW = Math.max(18, wallHAtDist * 0.45);
+                const portalH = Math.max(36, wallHAtDist * 0.85);
+                ctx.save();
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = Math.max(2, wallHAtDist * 0.03);
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 25;
+                ctx.strokeRect(spriteScreenX - portalW * 0.5, floorLineY - portalH, portalW, portalH);
+                ctx.fillStyle = `rgba(16, 185, 129, ${0.25 + Math.sin(sp.phase) * 0.12})`;
+                ctx.fillRect(spriteScreenX - portalW * 0.5, floorLineY - portalH, portalW, portalH);
+                ctx.restore();
+            } else if ((sp.type === 'BOT' || sp.type === 'PHANTOM') && activeBotImage) {
+                const imgW = activeBotImage.naturalWidth || activeBotImage.width || 360;
+                const imgH = activeBotImage.naturalHeight || activeBotImage.height || 480;
+                const aspect = imgW / Math.max(1, imgH);
+
+                const isPhantom = sp.type === 'PHANTOM';
+                const bRef = sp.botRef || bot;
+                const isLunge = !isPhantom && gameState.mode === 'JUMPSCARE' && bRef === bot;
+                const effectiveScale = isLunge ? 0.92 : gameState.botScale;
+                const drawH = wallHAtDist * effectiveScale;
+                const drawW = drawH * aspect;
+
+                const hoverShift = (!isPhantom && gameState.botStunTimer <= 0 && !isLunge)
+                    ? Math.sin(bRef.hoverPhase) * (wallHAtDist * 0.025)
+                    : 0;
+
+                const drawX = spriteScreenX - drawW * 0.5;
+                const drawY = isLunge
+                    ? (horizonY - drawH * 0.5)
+                    : (floorLineY - drawH + hoverShift);
+
+                ctx.save();
+                if (isPhantom) {
+                    ctx.globalAlpha = sp.alpha * (0.65 + Math.sin(performance.now() * 0.02) * 0.25);
+                } else if (bRef.isTwin) {
+                    ctx.filter = 'hue-rotate(190deg) saturate(1.6)';
+                }
+                if (!isPhantom && !gameState.flashlightOn && !isLunge) {
+                    const darkVis = transformY < 2.2 ? Math.max(0.06, (2.2 - transformY) / 2.2 * 0.35) : 0.04;
+                    ctx.globalAlpha = darkVis;
+                }
+
+                // Occlude character slice-by-slice against wall zBuffer so it never bleeds through walls
+                const startRay = Math.max(0, Math.floor(drawX / colWidth));
+                const endRay = Math.min(numRays - 1, Math.ceil((drawX + drawW) / colWidth));
+
+                for (let rIdx = startRay; rIdx <= endRay; rIdx++) {
+                    if (!isLunge && transformY >= zBuffer[rIdx]) continue;
+                    const sliceScreenX = rIdx * colWidth;
+                    const u = (sliceScreenX - drawX) / Math.max(1, drawW);
+                    if (u < 0 || u > 1) continue;
+                    const srcX = u * imgW;
+                    const srcW = Math.max(1, (colWidth / Math.max(1, drawW)) * imgW);
+                    ctx.drawImage(
+                        activeBotImage,
+                        srcX, 0, srcW, imgH,
+                        sliceScreenX, drawY, colWidth + 0.6, drawH
+                    );
+                }
+                ctx.restore();
+            }
+        }
+
+        // Flashlight Cone & Atmospheric Darkness Overlay
+        if (gameState.flashlightOn) {
+            const beamGrad = ctx.createRadialGradient(
+                w * 0.5,
+                horizonY,
+                Math.min(w, h) * 0.05,
+                w * 0.5,
+                horizonY,
+                Math.max(w, h) * 0.58
+            );
+            if (gameState.selectedBeam === 'UV') {
+                beamGrad.addColorStop(0, 'rgba(192, 132, 252, 0.16)');
+                beamGrad.addColorStop(0.55, 'rgba(147, 51, 234, 0.07)');
+            } else if (gameState.selectedBeam === 'CRIMSON') {
+                beamGrad.addColorStop(0, 'rgba(248, 113, 113, 0.16)');
+                beamGrad.addColorStop(0.55, 'rgba(220, 38, 38, 0.07)');
+            } else {
+                beamGrad.addColorStop(0, 'rgba(254, 249, 195, 0.14)');
+                beamGrad.addColorStop(0.55, 'rgba(253, 224, 71, 0.05)');
+            }
+            beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+            ctx.fillStyle = beamGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            for (const m of dustMotes) {
+                m.x = (m.x + m.speedX * 0.016 + 1) % 1;
+                m.y = (m.y + m.speedY * 0.016 + 1) % 1;
+                ctx.fillStyle = `rgba(226, 232, 240, ${m.alpha})`;
+                ctx.beginPath();
+                ctx.arc(m.x * w, m.y * h, m.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else {
+            const darkGrad = ctx.createRadialGradient(
+                w * 0.5,
+                horizonY,
+                Math.min(w, h) * 0.04,
+                w * 0.5,
+                horizonY,
+                Math.max(w, h) * 0.42
+            );
+            darkGrad.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+            darkGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.84)');
+            darkGrad.addColorStop(1, 'rgba(0, 0, 0, 0.96)');
+            ctx.fillStyle = darkGrad;
+            ctx.fillRect(0, 0, w, h);
+        }
+
+        if (gameState.strobeFlashOverlay > 0.01) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${gameState.strobeFlashOverlay * 0.85})`;
+            ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.restore();
+        renderRadarMinimap();
+    }
+
+    function renderRadarMinimap() {
+        if (!minimapCtx || !minimapCanvas) return;
+        const mw = minimapCanvas.width;
+        const mh = minimapCanvas.height;
+        const cell = mw / MAP_SIZE;
+        const distToBot = getNearestBotDistance();
+        const detectRange = getRadarDetectionRange();
+        const viewRadiusCells = getMinimapViewRadiusCells();
+        const isBotDetected = distToBot <= detectRange;
+
+        minimapCtx.fillStyle = '#02040a';
+        minimapCtx.fillRect(0, 0, mw, mh);
+
+        const px = player.x * cell;
+        const py = player.y * cell;
+        const viewRadiusPx = viewRadiusCells * cell;
+
+        // Clip minimap visibility to Fog-of-War radius (tighter when flashlight is OFF)
+        minimapCtx.save();
+        minimapCtx.beginPath();
+        minimapCtx.arc(px, py, viewRadiusPx, 0, Math.PI * 2);
+        minimapCtx.clip();
+
+        minimapCtx.fillStyle = '#060c1a';
+        minimapCtx.fillRect(0, 0, mw, mh);
+
+        for (let y = 0; y < MAP_SIZE; y++) {
+            for (let x = 0; x < MAP_SIZE; x++) {
+                if (MAZE_GRID[y][x] === 1) {
+                    minimapCtx.fillStyle = gameState.botEnraged ? '#7f1d1d' : '#1e3a8a';
+                    minimapCtx.fillRect(x * cell, y * cell, cell, cell);
+                }
+            }
+        }
+
+        for (const orb of gameState.orbs) {
+            if (orb.collected) continue;
+            minimapCtx.fillStyle = orb.isPower ? '#38bdf8' : '#fbbf24';
+            minimapCtx.beginPath();
+            minimapCtx.arc(orb.x * cell, orb.y * cell, orb.isPower ? 2.8 : 1.5, 0, Math.PI * 2);
+            minimapCtx.fill();
+        }
+
+        for (const altar of gameState.altars) {
+            minimapCtx.fillStyle = altar.completed ? '#10b981' : '#c084fc';
+            minimapCtx.fillRect(altar.x * cell - 3.0, altar.y * cell - 3.0, 6.0, 6.0);
+            if (!altar.completed) {
+                minimapCtx.strokeStyle = '#f3e8ff';
+                minimapCtx.lineWidth = 1;
+                minimapCtx.strokeRect(altar.x * cell - 3.0, altar.y * cell - 3.0, 6.0, 6.0);
+            }
+        }
+
+        for (const gate of gameState.blastGates) {
+            minimapCtx.fillStyle = gate.closedTimer > 0 ? '#ef4444' : '#38bdf8';
+            minimapCtx.fillRect(gate.x * cell - 2.2, gate.y * cell - 2.2, 4.4, 4.4);
+        }
+
+        if (gameState.exitPortal.unlocked && gameState.gameVariant !== 'ENDLESS') {
+            minimapCtx.fillStyle = '#10b981';
+            minimapCtx.beginPath();
+            minimapCtx.arc(gameState.exitPortal.x * cell, gameState.exitPortal.y * cell, 4.6, 0, Math.PI * 2);
+            minimapCtx.fill();
+        }
+
+        for (const b of bots) {
+            const d = Math.hypot(b.x - player.x, b.y - player.y);
+            if (d <= detectRange) {
+                const pulseR = 5.5 + Math.sin(performance.now() * 0.015) * 2.5;
+                minimapCtx.strokeStyle = b.isTwin ? 'rgba(56, 189, 248, 0.75)' : 'rgba(239, 68, 68, 0.75)';
+                minimapCtx.lineWidth = 1.5;
+                minimapCtx.beginPath();
+                minimapCtx.arc(b.x * cell, b.y * cell, pulseR, 0, Math.PI * 2);
+                minimapCtx.stroke();
+
+                minimapCtx.fillStyle = gameState.botStunTimer > 0 ? '#38bdf8' : (b.isTwin ? '#0ea5e9' : '#ef4444');
+                minimapCtx.beginPath();
+                minimapCtx.arc(b.x * cell, b.y * cell, 4.2, 0, Math.PI * 2);
+                minimapCtx.fill();
+            }
+        }
+
+        minimapCtx.restore();
+
+        // Fog-of-War border ring
+        minimapCtx.strokeStyle = !gameState.flashlightOn
+            ? 'rgba(148, 163, 184, 0.45)'
+            : (isBotDetected ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.25)');
+        minimapCtx.lineWidth = 1.5;
+        minimapCtx.beginPath();
+        minimapCtx.arc(px, py, viewRadiusPx, 0, Math.PI * 2);
+        minimapCtx.stroke();
+
+        minimapCtx.strokeStyle = 'rgba(52, 211, 153, 0.9)';
+        minimapCtx.lineWidth = 2.0;
+        minimapCtx.beginPath();
+        minimapCtx.moveTo(px, py);
+        minimapCtx.lineTo(px + Math.cos(player.angle) * 12, py + Math.sin(player.angle) * 12);
+        minimapCtx.stroke();
+
+        minimapCtx.fillStyle = '#10b981';
+        minimapCtx.beginPath();
+        minimapCtx.arc(px, py, 3.6, 0, Math.PI * 2);
+        minimapCtx.fill();
+
+        if (distToBot < 3.5) {
+            minimapCtx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+            for (let s = 0; s < 14; s++) {
+                minimapCtx.fillRect(Math.random() * mw, Math.random() * mh, 12, 1.5);
+            }
+        }
+    }
+
+    // ========================================================================
+    // 7. MULTI-TOUCH IPAD CONTROLS & UI EVENT BINDINGS
+    // ========================================================================
+    function bindMultiTouchTapButton(btnEl, actionFn) {
+        if (!btnEl) return;
+        btnEl.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                activeButtonTouches.add(e.changedTouches[i].identifier);
+            }
+            actionFn();
+        }, { passive: false });
+
+        btnEl.addEventListener('touchend', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                activeButtonTouches.delete(e.changedTouches[i].identifier);
+            }
+        });
+
+        btnEl.addEventListener('click', (e) => {
+            e.preventDefault();
+            actionFn();
+        });
+    }
+
+    function bindControls() {
+        // Keyboard support
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (gameState.mode === 'PLAYING') {
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') toggleSprintState();
+                if (e.code === 'KeyF') toggleFlashlight();
+                if (e.code === 'KeyQ') triggerStrobeFlashBurst();
+                if (e.code === 'KeyE') throwNoiseDecoy();
+                if (e.code === 'KeyR') useAdrenalineBoost();
+                if (e.code === 'Space') deployFlareTrap();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        // Desktop Mouse Drag Look
+        let mouseDragging = false;
+        canvas.addEventListener('mousedown', (e) => {
+            if (gameState.mode === 'PLAYING') mouseDragging = true;
+        });
+        window.addEventListener('mouseup', () => { mouseDragging = false; });
+        window.addEventListener('mousemove', (e) => {
+            if (mouseDragging && gameState.mode === 'PLAYING') {
+                player.angle += e.movementX * 0.0045;
+                player.pitch = Math.max(-140, Math.min(140, player.pitch - e.movementY * 0.45));
+            }
+        });
+
+        // Left Analog Joystick
+        const joyZone = document.getElementById('joystickTouchZone');
+        const joyKnob = document.getElementById('joystickKnob');
+        const maxRadius = 46;
+
+        function updateJoystickFromTouch(touch) {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
+            let dx = touch.clientX - cx;
+            let dy = touch.clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxRadius) {
+                dx = (dx / dist) * maxRadius;
+                dy = (dy / dist) * maxRadius;
+            }
+            joystickState.dx = dx / maxRadius;
+            joystickState.dy = dy / maxRadius;
+            if (joyKnob) {
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            }
+        }
+
+        joyZone?.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!joystickState.active && e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                joystickState.active = true;
+                joystickState.touchId = t.identifier;
+                updateJoystickFromTouch(t);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (joystickState.active && t.identifier === joystickState.touchId) {
+                    updateJoystickFromTouch(t);
+                } else if (lookTouchState.active && t.identifier === lookTouchState.touchId && gameState.mode === 'PLAYING') {
+                    const deltaX = t.clientX - lookTouchState.lastX;
+                    const deltaY = t.clientY - lookTouchState.lastY;
+                    lookTouchState.lastX = t.clientX;
+                    lookTouchState.lastY = t.clientY;
+                    player.angle += deltaX * 0.0062;
+                    player.pitch = Math.max(-140, Math.min(140, player.pitch - deltaY * 0.55));
+                }
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchend', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (joystickState.active && t.identifier === joystickState.touchId) {
+                    joystickState.active = false;
+                    joystickState.touchId = null;
+                    joystickState.dx = 0;
+                    joystickState.dy = 0;
+                    if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)';
+                }
+                if (lookTouchState.active && t.identifier === lookTouchState.touchId) {
+                    lookTouchState.active = false;
+                    lookTouchState.touchId = null;
+                }
+            }
+        });
+
+        // Right-side touch swipe for 360 camera rotation
+        window.addEventListener('touchstart', (e) => {
+            if (gameState.mode !== 'PLAYING') return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (activeButtonTouches.has(t.identifier)) continue;
+                if (joystickState.active && t.identifier === joystickState.touchId) continue;
+                if (t.clientX > window.innerWidth * 0.35 && !lookTouchState.active) {
+                    lookTouchState.active = true;
+                    lookTouchState.touchId = t.identifier;
+                    lookTouchState.lastX = t.clientX;
+                    lookTouchState.lastY = t.clientY;
+                }
+            }
+        }, { passive: true });
+
+        // Action Buttons (Multi-Touch Safe)
+        bindMultiTouchTapButton(document.getElementById('btnSprintHold'), toggleSprintState);
+        bindMultiTouchTapButton(document.getElementById('btnFlashlight'), toggleFlashlight);
+        bindMultiTouchTapButton(document.getElementById('btnStrobeFlash'), triggerStrobeFlashBurst);
+        bindMultiTouchTapButton(document.getElementById('btnDecoy'), throwNoiseDecoy);
+        bindMultiTouchTapButton(document.getElementById('btnAdrenaline'), useAdrenalineBoost);
+        bindMultiTouchTapButton(document.getElementById('btnFlareTrap'), deployFlareTrap);
+        bindMultiTouchTapButton(document.getElementById('btnToggleBgm'), toggleBgmMute);
+        bindMultiTouchTapButton(document.getElementById('btnPauseGame'), pauseGame);
+
+        // Main Menu & Modals
+        document.getElementById('startBtn')?.addEventListener('click', startNewGame);
+        document.getElementById('retryBtn')?.addEventListener('click', startNewGame);
+        document.getElementById('playAgainWinBtn')?.addEventListener('click', startNewGame);
+        document.getElementById('resumeBtn')?.addEventListener('click', resumeGame);
+        document.getElementById('quitToMenuBtn')?.addEventListener('click', returnToMainMenu);
+        document.getElementById('gameOverMenuBtn')?.addEventListener('click', returnToMainMenu);
+        document.getElementById('winMenuBtn')?.addEventListener('click', returnToMainMenu);
+
+        // Quick Unlock Audio Button on Main Title Screen
+        document.getElementById('quickUnlockAudioBtn')?.addEventListener('click', () => {
+            primeHtmlAudioElementsOnGesture();
+            playBotChasingSound(true);
+            showEventToast('🔊 ทดสอบเสียงแล้ว (หากไม่ได้ยิน ให้ปิดโหมดเงียบ/รูปกระดิ่งใน Control Center)');
+        });
+
+        // Settings Modal
+        const settingsModal = document.getElementById('settingsModal');
+        document.getElementById('openSettingsBtn')?.addEventListener('click', () => {
+            unlockAudioContext();
+            settingsModal?.classList.remove('hidden');
+        });
+        document.getElementById('closeSettingsBtn')?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+        document.getElementById('doneSettingsBtn')?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+
+        // How to Play Guide Modal
+        const guideModal = document.getElementById('guideModal');
+        document.getElementById('openGuideBtn')?.addEventListener('click', () => guideModal?.classList.remove('hidden'));
+        document.getElementById('pauseGuideBtn')?.addEventListener('click', () => guideModal?.classList.remove('hidden'));
+        document.getElementById('closeGuideBtn')?.addEventListener('click', () => guideModal?.classList.add('hidden'));
+        document.getElementById('doneGuideBtn')?.addEventListener('click', () => guideModal?.classList.add('hidden'));
+
+        // Difficulty & Game Variant Selectors
+        const diffNormalBtn = document.getElementById('diffNormalBtn');
+        const diffNightmareBtn = document.getElementById('diffNightmareBtn');
+        diffNormalBtn?.addEventListener('click', () => {
+            gameState.difficulty = 'NORMAL';
+            diffNormalBtn.className = 'flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-600 text-white shadow transition';
+            diffNightmareBtn.className = 'flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition';
+        });
+        diffNightmareBtn?.addEventListener('click', () => {
+            gameState.difficulty = 'NIGHTMARE';
+            diffNightmareBtn.className = 'flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-purple-800 text-white shadow transition';
+            diffNormalBtn.className = 'flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition';
+        });
+
+        const modeEscapeBtn = document.getElementById('modeEscapeBtn');
+        const modeTwinBtn = document.getElementById('modeTwinBtn');
+        const modeEndlessBtn = document.getElementById('modeEndlessBtn');
+        const syncVariantButtons = (activeId) => {
+            [modeEscapeBtn, modeTwinBtn, modeEndlessBtn].forEach(b => {
+                if (!b) return;
+                b.className = b.id === activeId
+                    ? 'flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-red-700 text-white shadow transition'
+                    : 'flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold text-zinc-400 hover:text-white transition';
+            });
+        };
+        modeEscapeBtn?.addEventListener('click', () => {
+            gameState.gameVariant = 'ESCAPE';
+            syncVariantButtons('modeEscapeBtn');
+        });
+        modeTwinBtn?.addEventListener('click', () => {
+            gameState.gameVariant = 'TWIN';
+            syncVariantButtons('modeTwinBtn');
+        });
+        modeEndlessBtn?.addEventListener('click', () => {
+            gameState.gameVariant = 'ENDLESS';
+            syncVariantButtons('modeEndlessBtn');
+        });
+
+        // Survivor Perks Selectors
+        const perkTrackerBtn = document.getElementById('perkTrackerBtn');
+        const perkNinjaBtn = document.getElementById('perkNinjaBtn');
+        const perkTechBtn = document.getElementById('perkTechBtn');
+        const syncPerkButtons = (activeId) => {
+            [perkTrackerBtn, perkNinjaBtn, perkTechBtn].forEach(b => {
+                if (!b) return;
+                b.className = b.id === activeId
+                    ? 'glass-hud border-amber-400 bg-amber-950/40 rounded-2xl p-2.5 text-left transition'
+                    : 'glass-hud rounded-2xl p-2.5 text-left opacity-75 hover:opacity-100 transition';
+            });
+        };
+        perkTrackerBtn?.addEventListener('click', () => {
+            gameState.selectedPerk = 'TRACKER';
+            syncPerkButtons('perkTrackerBtn');
+        });
+        perkNinjaBtn?.addEventListener('click', () => {
+            gameState.selectedPerk = 'NINJA';
+            syncPerkButtons('perkNinjaBtn');
+        });
+        perkTechBtn?.addEventListener('click', () => {
+            gameState.selectedPerk = 'TECH';
+            syncPerkButtons('perkTechBtn');
+        });
+
+        // Flashlight Beam Armory Unlock / Select
+        const handleBeamClick = (beamKey, cost) => {
+            if (gameState.unlockedBeams.includes(beamKey)) {
+                gameState.selectedBeam = beamKey;
+                saveProgressionData();
+            } else if (gameState.soulShards >= cost) {
+                gameState.soulShards -= cost;
+                gameState.unlockedBeams.push(beamKey);
+                gameState.selectedBeam = beamKey;
+                saveProgressionData();
+            } else {
+                showEventToast(`💎 Soul Shards ไม่พอ (ต้องการ ${cost})`);
+            }
+        };
+        document.getElementById('beamClassicBtn')?.addEventListener('click', () => handleBeamClick('CLASSIC', 0));
+        document.getElementById('beamUvBtn')?.addEventListener('click', () => handleBeamClick('UV', 50));
+        document.getElementById('beamCrimsonBtn')?.addEventListener('click', () => handleBeamClick('CRIMSON', 100));
+
+        // Character Image Settings
+        document.getElementById('ghostSlotA1Btn')?.addEventListener('click', () => selectGhostSlot('A1'));
+        document.getElementById('ghostSlotA2Btn')?.addEventListener('click', () => selectGhostSlot('A2'));
+
+        document.getElementById('reloadGDriveImgBtn')?.addEventListener('click', () => {
+            loadCharacterFromUrlOrSheet(DEFAULT_SHEET_URL, 'A1');
+            loadCharacterFromUrlOrSheet(DEFAULT_SHEET_URL, 'A2');
+        });
+        document.getElementById('applyImgUrlBtn')?.addEventListener('click', () => {
+            const val = document.getElementById('imgUrlInput')?.value.trim();
+            if (val) loadCharacterFromUrlOrSheet(val, gameState.selectedGhostSlot);
+        });
+        document.getElementById('imgFileInput')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const slot = gameState.selectedGhostSlot;
+                    ghostImagesBySlot[slot] = img;
+                    activeBotImage = img;
+                    setPreviewImageSource(ev.target.result, slot);
+                    const statusEl = document.getElementById('imgStatusText');
+                    if (statusEl) statusEl.textContent = `อัปโหลดภาพสำหรับ ${slot} สำเร็จ`;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        const scaleSlider = document.getElementById('botScaleSlider');
+        const scaleValText = document.getElementById('botScaleValueText');
+        scaleSlider?.addEventListener('input', (e) => {
+            const pct = Number(e.target.value);
+            gameState.botScale = pct / 100;
+            if (scaleValText) scaleValText.textContent = `${pct}%`;
+        });
+
+        // Audio Test Buttons
+        document.getElementById('testAudioBtn')?.addEventListener('click', () => {
+            primeHtmlAudioElementsOnGesture();
+            playBotChasingSound(true);
+        });
+        document.getElementById('testPhonkBtn')?.addEventListener('click', () => {
+            primeHtmlAudioElementsOnGesture();
+            stopAllGitHubAudioTracks();
+            playHtmlTrackSafely(htmlPhonkAudio, 0.9, false, 'CHASE');
+        });
+        document.getElementById('testJumpscareAudioBtn')?.addEventListener('click', () => {
+            primeHtmlAudioElementsOnGesture();
+            playJumpscareMemeAudio();
+        });
+    }
+
+    // ========================================================================
+    // 8. RESIZE & MAIN ANIMATION LOOP
+    // ========================================================================
+    function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        render3DScene();
+    }
+
+    function gameLoop(now) {
+        try {
+            const dt = Math.min(0.05, Math.max(0.001, (now - gameState.lastFrameTime) / 1000));
+            gameState.lastFrameTime = now;
+            updateSimulation(dt);
+            render3DScene();
+        } catch (err) {
+            console.error(err);
+        }
+        requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const proceduralFallback = createProceduralHorrorCanvas();
+        activeBotImage = proceduralFallback;
+        ghostImagesBySlot.A1 = proceduralFallback;
+        ghostImagesBySlot.A2 = proceduralFallback;
+        setPreviewImageSource(proceduralFallback.toDataURL(), 'A1');
+        setPreviewImageSource(proceduralFallback.toDataURL(), 'A2');
+        selectGhostSlot('A1');
+
+        loadProgressionData();
+        updateBestTimeUI();
+        initMazeEntities();
+        bindControls();
+        loadCharacterFromUrlOrSheet(DEFAULT_SHEET_URL, 'A1');
+        loadCharacterFromUrlOrSheet(DEFAULT_SHEET_URL, 'A2');
+
+        gameState.lastFrameTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    };
+    </script>
+</body>
+</html>
