@@ -142,9 +142,14 @@
                 <!-- Populated dynamically with the Ghost's 1 rolled perk for this floor -->
             </div>
 
-            <button type="button" id="acknowledgeMutationBtn" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-lg transition">
-                👁️ รับทราบข้อมูล — เข้าสู่ชั้น <span id="mutationEnterFloorText">B1</span>
-            </button>
+            <div class="mt-5 space-y-2.5">
+                <button type="button" id="acknowledgeMutationBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-lg transition">
+                    👁️ รับทราบข้อมูล — เข้าสู่ชั้น <span id="mutationEnterFloorText">B1</span>
+                </button>
+                <button type="button" id="mutationSaveAndQuitBtn" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/35 font-bold text-xs tracking-wide transition">
+                    💾 บันทึกความคืบหน้าไว้ที่ชั้นนี้ แล้วพักกลับหน้าหลัก
+                </button>
+            </div>
         </div>
     </div>
 
@@ -325,7 +330,7 @@
     </div>
 
     <!-- ====================================================================== -->
-    <!-- CINEMATIC MAIN TITLE SCREEN + LOADOUT & MAIN MENU SHOP                 -->
+    <!-- CINEMATIC MAIN TITLE SCREEN + RESUME RUN CHECKPOINT & LOADOUT          -->
     <!-- ====================================================================== -->
     <div id="startScreen" class="fixed inset-0 z-30 bg-gradient-to-b from-black/65 via-black/45 to-black/92 flex flex-col justify-between p-4 sm:p-7 overflow-y-auto">
         
@@ -380,16 +385,34 @@
             </div>
         </div>
 
-        <!-- Center Hero Title, Ghost Selector & 1-Perk + 1-Item Loadout Slots -->
+        <!-- Center Hero Title, Saved Run Banner, Ghost Selector & Loadout -->
         <div class="my-auto py-3 flex flex-col items-center text-center max-w-2xl mx-auto w-full">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-950/75 border border-red-700/50 text-red-300 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase mb-2 backdrop-blur-md">
                 <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                BALANCED EDITION // COMPACT FLOORS • 1 GHOST BUFF PER FLOOR
+                CHECKPOINT SAVE EDITION // PAUSE & RESUME BETWEEN FLOORS
             </div>
 
             <h1 class="horror-title title-glow text-5xl sm:text-7xl text-red-600 leading-none select-none">
                 SCME Escape
             </h1>
+
+            <!-- SAVED RUN CHECKPOINT BANNER (VISIBLE WHEN PAUSED BETWEEN FLOORS) -->
+            <div id="savedRunCheckpointCard" class="hidden mt-3 w-full bg-gradient-to-r from-emerald-950/90 via-teal-950/90 to-emerald-950/90 border-2 border-emerald-400/75 rounded-2xl p-3 sm:p-3.5 shadow-[0_0_30px_rgba(16,185,129,0.35)] text-left">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-extrabold text-emerald-300 uppercase tracking-widest">💾 พบข้อมูลการเล่นที่บันทึกไว้ระหว่างชั้น (SAVED RUN)</div>
+                        <div id="savedRunSummaryText" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">ชั้น B2 • เปิร์ก 1 อัน • 💰15</div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button type="button" id="resumeSavedRunBtn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+                            ⏯ เล่นต่อจากเซฟ (<span id="resumeSavedFloorBadge">B2</span>)
+                        </button>
+                        <button type="button" id="discardSavedRunBtn" title="ลบเซฟรอบนี้" class="px-2.5 py-2.5 rounded-xl bg-black/50 hover:bg-red-950/80 text-zinc-400 hover:text-red-300 border border-white/10 text-xs font-bold transition">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- Ghost / Entity Selector (Sheets A1 vs A2) -->
             <div class="mt-3 w-full">
@@ -474,19 +497,18 @@
 
             <!-- Primary CTA Play Button -->
             <button id="startBtn" type="button" class="mt-3.5 w-full py-3.5 sm:py-4 px-8 rounded-2xl bg-gradient-to-r from-red-800 via-red-600 to-red-700 hover:from-red-700 hover:to-red-500 text-white font-bold text-lg sm:text-xl tracking-widest uppercase shadow-[0_0_35px_rgba(220,38,38,0.65)] border border-red-400/40 active:scale-[0.98] transition">
-                ▶ DESCEND INTO FLOOR B1
+                ▶ START NEW RUN (FLOOR B1)
             </button>
         </div>
 
         <!-- Bottom Minimal Tip Strip -->
         <div class="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[10px] sm:text-xs text-zinc-400 text-center">
-            <div><span class="text-emerald-400 font-bold">🗺️ แมพชั้นแรกกระชับขึ้น (13x13)</span> = เดินง่าย ไม่หลงทาง!</div>
-            <div><span class="text-red-400 font-bold">🧬 ผีได้บัฟชั้นละ 1 อย่าง</span> = อ่านเกมและวางแผนแก้ทางได้!</div>
+            <div><span class="text-emerald-400 font-bold">💾 เซฟอัตโนมัติระหว่างชั้น</span> = จบชั้น 1 กดพักกลับหน้าหลักแล้วมาเล่นต่อชั้น 2 ทีหลังได้!</div>
         </div>
     </div>
 
     <!-- ====================================================================== -->
-    <!-- MAIN MENU UNLOCK SHOP & LOADOUT EQUIP MODAL (FIXED CLOUD SYNC BUG!)    -->
+    <!-- MAIN MENU UNLOCK SHOP & LOADOUT EQUIP MODAL                            -->
     <!-- ====================================================================== -->
     <div id="mainShopModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="max-w-5xl w-full bg-zinc-950 border border-amber-500/45 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(245,158,11,0.3)] my-auto">
@@ -507,7 +529,6 @@
                 </div>
             </div>
 
-            <!-- Tabs: Starter Perks vs Starter Items -->
             <div class="mt-3 flex gap-2">
                 <button type="button" id="shopTabPerksBtn" class="flex-1 py-2 px-3 rounded-xl bg-purple-700 text-white text-xs font-bold transition">
                     🧬 เปิร์กผู้รอดชีวิต (30 แบบ • ใส่ได้ 1 อัน)
@@ -517,10 +538,7 @@
                 </button>
             </div>
 
-            <!-- Shop Grid Content -->
-            <div id="mainShopGridContainer" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[58vh] overflow-y-auto pr-1">
-                <!-- Populated dynamically -->
-            </div>
+            <div id="mainShopGridContainer" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
 
             <button type="button" id="doneMainShopBtn" class="mt-4 w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm transition">
                 ยืนยันชุดอุปกรณ์และปิดร้านค้า
@@ -544,14 +562,12 @@
                     ✕
                 </button>
             </div>
-            <div id="ghostCodexGridContainer" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
-                <!-- Populated dynamically -->
-            </div>
+            <div id="ghostCodexGridContainer" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
         </div>
     </div>
 
     <!-- ====================================================================== -->
-    <!-- BETWEEN-FLOORS SAFE ROOM: PERK CONFIRMATION + 3-SLOT & STASH MANAGER   -->
+    <!-- BETWEEN-FLOORS SAFE ROOM: PERK CONFIRMATION, STASH & SAVE-AND-QUIT!    -->
     <!-- ====================================================================== -->
     <div id="draftModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="max-w-4xl w-full bg-zinc-950 border border-amber-500/45 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(245,158,11,0.35)] my-auto max-h-[92vh] overflow-y-auto">
@@ -576,9 +592,7 @@
                     <span class="text-xs font-extrabold text-purple-300 uppercase tracking-wider">1️⃣ เลือกการ์ดเปิร์ก 1 ใบ (คลิกดูรายละเอียดแล้วกดปุ่มยืนยัน)</span>
                     <span id="draftSelectionStatusText" class="text-xs font-bold text-amber-300">⏳ แตะการ์ดที่ต้องการเลือก</span>
                 </div>
-                <div id="draftCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="draftCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left"></div>
                 <div class="mt-2.5 flex justify-end">
                     <button type="button" id="confirmPerkDraftBtn" disabled class="px-5 py-2.5 rounded-xl bg-zinc-800 text-zinc-500 border border-zinc-700 font-extrabold text-xs tracking-wide transition">
                         ✔ ยืนยันรับเปิร์กที่เลือก (กรุณาจิ้มการ์ดก่อน)
@@ -613,10 +627,15 @@
                 <div id="intermissionShopContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left"></div>
             </div>
 
-            <!-- Proceed to Next Floor Button -->
-            <button type="button" id="proceedNextFloorBtn" class="mt-4 w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-500 hover:from-emerald-600 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-lg transition">
-                🪜 ลงสู่ <span id="draftNextFloorText">ชั้น B2</span> ทันที ▶
-            </button>
+            <!-- Proceed OR Save & Quit Between Floors -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" id="saveAndExitBetweenFloorsBtn" class="py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/45 font-extrabold text-xs sm:text-sm tracking-wide transition">
+                    💾 บันทึกแล้วพักกลับหน้าหลัก
+                </button>
+                <button type="button" id="proceedNextFloorBtn" class="sm:col-span-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-500 hover:from-emerald-600 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-lg transition">
+                    🪜 ลงสู่ <span id="draftNextFloorText">ชั้น B2</span> ทันที ▶
+                </button>
+            </div>
         </div>
     </div>
 
@@ -754,8 +773,8 @@
 
             <div class="mt-4 space-y-3 text-xs sm:text-sm text-zinc-300 max-h-[65vh] overflow-y-auto pr-1">
                 <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-3.5">
-                    <div class="font-bold text-emerald-300 text-sm mb-1">🗺️ โครงสร้างตึกวิทย์แบบไต่ระดับความลึก</div>
-                    <p class="text-xs text-zinc-200">ชั้น <b>B1 (13x13)</b> และ <b>B2 (15x15)</b> จะมีขนาดกะทัดรัด เดินหาง่าย และผีเดินช้ากว่าปกติ เพื่อให้คุณเก็บตัวอย่างสารเคมีและสะสม <b>🧪 Soul Shards</b> มาปลดล็อกเปิร์กในร้านค้าได้คล่องตัว ก่อนที่ตึกจะขยายใหญ่ขึ้นในชั้นลึกๆ!</p>
+                    <div class="font-bold text-emerald-300 text-sm mb-1">💾 ระบบบันทึกความคืบหน้าระหว่างชั้น (Mid-Run Save)</div>
+                    <p class="text-xs text-zinc-200">เมื่อคุณผ่านด่านแต่ละชั้นแล้ว ตัวเกมจะบันทึกความคืบหน้าไว้ให้อัตโนมัติ! คุณสามารถกดปุ่ม <b>"💾 บันทึกแล้วพักกลับหน้าหลัก"</b> ในห้อง Safe Room หรือตอนขึ้นชั้นใหม่ แล้วปิดเกมไปทำธุระ จากนั้นค่อยกลับมาลุยต่อจากชั้นเดิมพร้อมเปิร์กและไอเทมครบชุดได้เลยครับ</p>
                 </div>
 
                 <div class="bg-red-950/35 border border-red-500/40 rounded-2xl p-3.5">
@@ -771,21 +790,24 @@
     </div>
 
     <!-- ====================================================================== -->
-    <!-- PAUSE MODAL                                                            -->
+    <!-- PAUSE MODAL (INCLUDES SAVE & QUIT AT START OF FLOOR)                   -->
     <!-- ====================================================================== -->
     <div id="pauseModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
         <div class="max-w-sm w-full bg-zinc-950 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl">
             <h2 class="horror-title text-4xl text-amber-400">PAUSED</h2>
-            <p class="text-xs text-zinc-400 mt-1">เกมถูกหยุดชั่วคราว</p>
+            <p class="text-xs text-zinc-400 mt-1">เกมถูกหยุดชั่วคราว (ชั้น B<span id="pauseCurrentFloorNum">1</span>)</p>
             <div class="mt-5 space-y-2.5">
                 <button id="resumeBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
                     ▶ เล่นต่อ (RESUME)
                 </button>
+                <button id="pauseSaveAndQuitBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-950/80 hover:bg-amber-900/80 text-amber-300 font-bold text-sm border border-amber-500/40">
+                    💾 บันทึกชั้นนี้ & กลับหน้าหลัก
+                </button>
                 <button id="pauseGuideBtn" type="button" class="w-full py-3 rounded-2xl bg-purple-900/70 hover:bg-purple-800 text-purple-200 font-bold text-sm border border-purple-500/40">
                     📖 ดูวิธีเล่น & เงื่อนไข Legendary
                 </button>
-                <button id="quitToMenuBtn" type="button" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm border border-zinc-700">
-                    🏠 กลับหน้าหลัก (MAIN MENU)
+                <button id="quitToMenuBtn" type="button" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 font-bold text-xs border border-zinc-700">
+                    🏠 ออกโดยไม่บันทึก (MAIN MENU)
                 </button>
             </div>
         </div>
@@ -833,7 +855,7 @@
 
     <script>
     // ========================================================================
-    // 0. FIREBASE GOOGLE AUTH & CLOUD SAVE (FIXED PURCHASE OVERWRITE BUG!)
+    // 0. FIREBASE GOOGLE AUTH & CLOUD SAVE
     // ========================================================================
     const FIREBASE_CONFIG = {
         apiKey: "AIzaSyANE6R2h56X48eUP6mSPy-pi3SAaKUtfK4",
@@ -938,7 +960,6 @@
         }
     }
 
-    // Runs ONLY ONCE when logging in to merge cloud & local progress safely
     async function initialCloudMergeOnLogin(user) {
         if (!firebaseDb || !user) return;
         try {
@@ -948,7 +969,6 @@
                 const data = snap.data();
                 const cloudTs = typeof data.localSaveTimestamp === 'number' ? data.localSaveTimestamp : 0;
 
-                // Union all unlocked items/perks/beams so nothing ever disappears
                 if (Array.isArray(data.unlockedBeams)) {
                     data.unlockedBeams.forEach(b => { if (!unlockedBeams.includes(b)) unlockedBeams.push(b); });
                 }
@@ -959,7 +979,6 @@
                     data.unlockedItems.forEach(it => { if (!unlockedItems.includes(it)) unlockedItems.push(it); });
                 }
 
-                // Take whichever shard balance has the newer timestamp!
                 if (cloudTs > localSaveTimestamp && typeof data.soulShards === 'number') {
                     soulShards = data.soulShards;
                     localSaveTimestamp = cloudTs;
@@ -974,10 +993,17 @@
                     careerStats.totalStuns = Math.max(careerStats.totalStuns, data.careerStats.totalStuns || 0);
                     careerStats.nightmareWin = Boolean(careerStats.nightmareWin || data.careerStats.nightmareWin);
                 }
+
+                // Restore cloud mid-run checkpoint if local doesn't have one
+                if (!loadSavedRunCheckpoint() && data.savedRunCheckpoint) {
+                    writeSavedRunCheckpoint(data.savedRunCheckpoint, false);
+                }
+
                 saveProgressionState(false);
                 updateMetaDisplays();
                 updateBeamButtonsUI();
                 updateLoadoutCardsUI();
+                refreshSavedRunBannerUI();
             }
             await pushUserProfileToCloud(user);
         } catch (e) {
@@ -985,7 +1011,6 @@
         }
     }
 
-    // Direct write to Firestore when buying or earning rewards (never overwrites local currency back!)
     async function pushUserProfileToCloud(user) {
         if (!firebaseDb || !user) return;
         try {
@@ -1000,6 +1025,7 @@
                 unlockedItems: unlockedItems,
                 deepestFloor: deepestFloorRecord,
                 careerStats: careerStats,
+                savedRunCheckpoint: loadSavedRunCheckpoint() || null,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
         } catch (e) {
@@ -1090,6 +1116,126 @@
 
     function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ========================================================================
+    // 0.5 MID-RUN FLOOR CHECKPOINT SAVE & RESUME SYSTEM
+    // ========================================================================
+    const RUN_CHECKPOINT_KEY = 'scme_saved_run_checkpoint_v1';
+
+    function loadSavedRunCheckpoint() {
+        try {
+            const raw = localStorage.getItem(RUN_CHECKPOINT_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed.floor !== 'number' || parsed.floor < 1) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeSavedRunCheckpoint(payload, syncCloud = true) {
+        try {
+            localStorage.setItem(RUN_CHECKPOINT_KEY, JSON.stringify(payload));
+        } catch (e) {}
+        refreshSavedRunBannerUI();
+        if (syncCloud && currentGoogleUser) {
+            pushUserProfileToCloud(currentGoogleUser);
+        }
+    }
+
+    function clearSavedRunCheckpoint(syncCloud = true) {
+        try {
+            localStorage.removeItem(RUN_CHECKPOINT_KEY);
+        } catch (e) {}
+        refreshSavedRunBannerUI();
+        if (syncCloud && currentGoogleUser) {
+            pushUserProfileToCloud(currentGoogleUser);
+        }
+    }
+
+    function saveCurrentRunAtFloorBoundary(targetFloorNum) {
+        const checkpointData = {
+            floor: targetFloorNum,
+            gameMode: selectedGameMode,
+            difficulty: selectedDifficulty,
+            ghostSlot: selectedGhostSlot,
+            elapsedTime: elapsedTime,
+            runCredits: runCredits,
+            battery: player.battery,
+            activeRunPerks: [...activeRunPerks],
+            activeItemSlots: activeItemSlots.map(s => s ? { ...s } : null),
+            backpackStashItems: backpackStashItems.map(s => ({ ...s })),
+            holoDecoyChargesLeft: holoDecoyChargesLeft,
+            cursedGhostSpeedBonus: cursedGhostSpeedBonus,
+            savedAt: Date.now()
+        };
+        writeSavedRunCheckpoint(checkpointData, true);
+    }
+
+    function refreshSavedRunBannerUI() {
+        const banner = document.getElementById('savedRunCheckpointCard');
+        const summaryEl = document.getElementById('savedRunSummaryText');
+        const badgeEl = document.getElementById('resumeSavedFloorBadge');
+        if (!banner || !summaryEl || !badgeEl) return;
+
+        const cp = loadSavedRunCheckpoint();
+        if (!cp) {
+            banner.classList.add('hidden');
+            return;
+        }
+
+        const totalBeltCount = (cp.activeItemSlots || []).filter(s => s && s.charges > 0).length + (cp.backpackStashItems || []).length;
+        const diffLabel = cp.difficulty === 'nightmare' ? '💀 NIGHTMARE' : 'NORMAL';
+        badgeEl.textContent = `B${cp.floor}`;
+        summaryEl.textContent = `ชั้น B${cp.floor} (${diffLabel}) • เปิร์ก ${(cp.activeRunPerks || []).length} อัน • ไอเทม ${totalBeltCount} ชิ้น • 💰${cp.runCredits || 0}`;
+        banner.classList.remove('hidden');
+    }
+
+    function resumeFromSavedRunCheckpoint() {
+        const cp = loadSavedRunCheckpoint();
+        if (!cp) {
+            showEventToast('⚠️ ไม่พบข้อมูลเซฟระหว่างชั้น');
+            return;
+        }
+        unlockAllHtmlAudioOnGesture();
+
+        selectedGameMode = cp.gameMode || 'roguelike';
+        selectedDifficulty = cp.difficulty || 'normal';
+        selectedGhostSlot = cp.ghostSlot || 'A1';
+        selectGameMode(selectedGameMode);
+        selectDifficulty(selectedDifficulty);
+        applySelectedGhostToActiveSprite();
+
+        currentFloor = cp.floor;
+        elapsedTime = cp.elapsedTime || 0;
+        runCredits = cp.runCredits || 0;
+        activeRunPerks = Array.isArray(cp.activeRunPerks) ? [...cp.activeRunPerks] : [];
+        activeItemSlots = Array.isArray(cp.activeItemSlots) && cp.activeItemSlots.length === 3
+            ? cp.activeItemSlots.map(s => s ? { ...s } : null)
+            : [null, null, null];
+        backpackStashItems = Array.isArray(cp.backpackStashItems)
+            ? cp.backpackStashItems.map(s => ({ ...s }))
+            : [];
+        holoDecoyChargesLeft = cp.holoDecoyChargesLeft || 0;
+        cursedGhostSpeedBonus = cp.cursedGhostSpeedBonus || 0;
+
+        initFloorLevel(false);
+        if (typeof cp.battery === 'number') {
+            player.battery = Math.max(25, Math.min(100, cp.battery));
+        }
+        updateSprintButtonVisual();
+
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        document.getElementById('victoryScreen').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('draftModal').classList.add('hidden');
+        document.getElementById('mainShopModal').classList.add('hidden');
+
+        showGhostMutationRevealModal();
+        showEventToast(`⏯ โหลดเซฟชั้น B${currentFloor} สำเร็จ!`, 2500);
     }
 
     // ========================================================================
@@ -1615,7 +1761,6 @@
         return activeGhostPerks.some(p => p.id === id);
     }
 
-    // Always rolls EXACTLY 1 Ghost Buff per floor, scaled fairly by floor depth!
     function rollGhostPerksForFloor(floorNum) {
         let candidatePool = GHOST_PERK_CATALOG;
         if (floorNum <= 2) {
@@ -1719,6 +1864,7 @@
         updateMetaDisplays();
         updateBeamButtonsUI();
         updateLoadoutCardsUI();
+        refreshSavedRunBannerUI();
     }
 
     function saveProgressionState(pushToCloud = true) {
@@ -1976,7 +2122,7 @@
     // ========================================================================
     // 6. DYNAMIC COMPACT MAP GENERATOR & BALANCED GHOST NERFS
     // ========================================================================
-    let currentMapSize = 13; // Dynamically scales from 13x13 on Floor B1 up to 21x21!
+    let currentMapSize = 13;
     const CAMERA_FOV = 0.88;
 
     let worldMap = [];
@@ -2029,11 +2175,11 @@
     let jumpscareTargetBot = null;
 
     function getMapSizeForFloor(floorNum) {
-        if (floorNum === 1) return 13; // Compact 13x13 for Floor 1!
-        if (floorNum === 2) return 15; // 15x15 for Floor 2
-        if (floorNum <= 4) return 17;  // 17x17 for Floors 3-4
-        if (floorNum <= 6) return 19;  // 19x19 for Floors 5-6
-        return 21;                     // Full 21x21 for deep floors 7+
+        if (floorNum === 1) return 13;
+        if (floorNum === 2) return 15;
+        if (floorNum <= 4) return 17;
+        if (floorNum <= 6) return 19;
+        return 21;
     }
 
     function generateProceduralMaze(mapDim) {
@@ -2066,7 +2212,6 @@
 
         carve(1, 1);
 
-        // Open dead ends into looping science building corridors
         for (let pass = 0; pass < 2; pass++) {
             for (let y = 1; y < currentMapSize - 1; y += 2) {
                 for (let x = 1; x < currentMapSize - 1; x += 2) {
@@ -2255,7 +2400,6 @@
         cryoSlowTimer = 0;
         brokenBulbTimer = 0;
 
-        // Roll EXACTLY 1 Ghost Buff for this floor!
         activeGhostPerks = rollGhostPerksForFloor(currentFloor);
 
         const dim = getMapSizeForFloor(currentFloor);
@@ -2327,7 +2471,7 @@
         collectedOrbsCount = 0;
 
         batteries = [];
-        const batCount = currentFloor <= 2 ? 3 : 3;
+        const batCount = 3;
         const batCells = getOpenFloorCells(2);
         for (let i = 0; i < Math.min(batCount, batCells.length); i++) {
             batteries.push({ x: batCells[i].x, y: batCells[i].y, taken: false });
@@ -2352,7 +2496,6 @@
         noiseDecoys = [];
         ghostFootprints = [];
 
-        // Spawn Entities far from player on compact maps!
         entities = [];
         const minSpawnDist = hasGhostPerk('g_ambush_master')
             ? Math.max(5, currentMapSize * 0.4)
@@ -2423,6 +2566,12 @@
         document.getElementById('ghostMutationModal').classList.add('hidden');
         document.getElementById('hudLayer').classList.remove('hidden');
         gameState = 'playing';
+    });
+
+    document.getElementById('mutationSaveAndQuitBtn').addEventListener('click', () => {
+        saveCurrentRunAtFloorBoundary(currentFloor);
+        returnToMainMenu();
+        showEventToast(`💾 บันทึกความคืบหน้าไว้ที่ชั้น B${currentFloor} เรียบร้อยแล้ว!`, 3000);
     });
 
     // ========================================================================
@@ -2718,7 +2867,7 @@
                 }
             } else {
                 cursedAltar.progress = Math.max(0, cursedAltar.progress - 0.22 * dt);
-                currentAltarProgress = cursedAltar.progress;
+                currentAltarProgress = altar.progress;
             }
         }
 
@@ -2804,7 +2953,6 @@
             if (ghostFootprints[i].life <= 0) ghostFootprints.splice(i, 1);
         }
 
-        // Specimen AI (Nerfed early-floor speed & detection so early floors feel fair!)
         let nearestBotDist = 999;
         for (const bot of entities) {
             const distToPlayer = Math.hypot(player.x - bot.x, player.y - bot.y);
@@ -2911,7 +3059,6 @@
                 bot.cachedWaypoint = getNextBfsWaypoint(bot.x, bot.y, goalX, goalY);
             }
 
-            // Nerfed early floor speeds! (Player walk = 2.28, Sprint = 3.60)
             let baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.72 : 1.48;
             if (currentFloor === 1) {
                 baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.35 : 1.15;
@@ -2999,7 +3146,7 @@
     }
 
     // ========================================================================
-    // 8. BETWEEN-FLOORS SAFE ROOM: PERK CONFIRMATION + 3-SLOT & STASH MANAGER
+    // 8. BETWEEN-FLOORS SAFE ROOM: PERK CONFIRMATION, STASH & SAVE CHECKPOINT
     // ========================================================================
     let pendingSelectedPerkId = null;
     let perkConfirmedThisIntermission = false;
@@ -3020,6 +3167,9 @@
             deepestFloorRecord = currentFloor + 1;
             saveProgressionState(true);
         }
+
+        // Automatically checkpoint progress at start of next floor so progress is never lost!
+        saveCurrentRunAtFloorBoundary(currentFloor + 1);
 
         document.getElementById('hudLayer').classList.add('hidden');
         document.getElementById('draftClearedFloorText').textContent = `FLOOR B${currentFloor}`;
@@ -3111,6 +3261,7 @@
             if (pendingSelectedPerkId === 'emergency_holo') holoDecoyChargesLeft = Math.max(holoDecoyChargesLeft, 1);
             if (pendingSelectedPerkId === 'leg_immortal_researcher') holoDecoyChargesLeft = Math.max(holoDecoyChargesLeft, 2);
         }
+        saveCurrentRunAtFloorBoundary(currentFloor + 1);
         playPickupSfx('orb');
         const chosenObj = PERK_CATALOG.find(p => p.id === pendingSelectedPerkId);
         document.getElementById('draftSelectionStatusText').textContent = `✅ ยืนยันรับเปิร์ก "${chosenObj ? chosenObj.name : ''}" เรียบร้อย!`;
@@ -3162,6 +3313,7 @@
                 if (!item) return;
                 backpackStashItems.push(item);
                 activeItemSlots[idx] = null;
+                saveCurrentRunAtFloorBoundary(currentFloor + 1);
                 playPickupSfx('bat');
                 renderIntermissionBeltAndStash();
             });
@@ -3193,6 +3345,7 @@
                     }
                     const moved = backpackStashItems.splice(sIdx, 1)[0];
                     activeItemSlots[emptySlotIdx] = moved;
+                    saveCurrentRunAtFloorBoundary(currentFloor + 1);
                     playPickupSfx('bat');
                     renderIntermissionBeltAndStash();
                 });
@@ -3255,6 +3408,7 @@
                     showEventToast(`🎒 ช่องพกพาเต็ม! เก็บ "${it.name}" ลงกระเป๋าสำรองเรียบร้อย!`);
                 }
 
+                saveCurrentRunAtFloorBoundary(currentFloor + 1);
                 playPickupSfx('bat');
                 renderIntermissionBeltAndStash();
                 renderIntermissionShop();
@@ -3262,8 +3416,15 @@
         });
     }
 
+    document.getElementById('saveAndExitBetweenFloorsBtn').addEventListener('click', () => {
+        saveCurrentRunAtFloorBoundary(currentFloor + 1);
+        returnToMainMenu();
+        showEventToast(`💾 บันทึกความคืบหน้าไว้ที่ชั้น B${currentFloor + 1} แล้ว! กดเล่นต่อได้ทุกเมื่อ`, 3200);
+    });
+
     document.getElementById('proceedNextFloorBtn').addEventListener('click', () => {
         currentFloor++;
+        saveCurrentRunAtFloorBoundary(currentFloor);
         document.getElementById('draftModal').classList.add('hidden');
         initFloorLevel(false);
         showGhostMutationRevealModal();
@@ -3288,6 +3449,9 @@
 
     function finishGameOver() {
         gameState = 'gameover';
+        // Permadeath: clear active mid-run checkpoint upon death
+        clearSavedRunCheckpoint(true);
+
         const baseShards = Math.max(12, (currentFloor - 1) * 24 + Math.floor(collectedOrbsCount / 2) + unlockedAltarsCount * 10);
         let mult = 1.0;
         if (hasRunPerk('provoker_eye')) mult *= 2.0;
@@ -3311,6 +3475,8 @@
     function finishVictory() {
         gameState = 'victory';
         stopAllLoopingAudio();
+        clearSavedRunCheckpoint(true);
+
         if (selectedDifficulty === 'nightmare') {
             careerStats.nightmareWin = true;
         }
@@ -4447,6 +4613,7 @@
     function startNewMatch() {
         unlockAllHtmlAudioOnGesture();
         initFloorLevel(true);
+        saveCurrentRunAtFloorBoundary(1);
         updateSprintButtonVisual();
 
         document.getElementById('startScreen').classList.add('hidden');
@@ -4471,7 +4638,14 @@
         document.getElementById('victoryScreen').classList.add('hidden');
         document.getElementById('startScreen').classList.remove('hidden');
         updateLoadoutCardsUI();
+        refreshSavedRunBannerUI();
     }
+
+    document.getElementById('resumeSavedRunBtn').addEventListener('click', resumeFromSavedRunCheckpoint);
+    document.getElementById('discardSavedRunBtn').addEventListener('click', () => {
+        clearSavedRunCheckpoint(true);
+        showEventToast('🗑️ ลบข้อมูลเซฟระหว่างชั้นออกแล้ว');
+    });
 
     document.getElementById('googleAuthBtn').addEventListener('click', handleGoogleSignInToggle);
     document.getElementById('startBtn').addEventListener('click', startNewMatch);
@@ -4508,6 +4682,7 @@
     document.getElementById('btnPauseGame').addEventListener('click', () => {
         if (gameState === 'playing') {
             gameState = 'paused';
+            document.getElementById('pauseCurrentFloorNum').textContent = String(currentFloor);
             document.getElementById('pauseModal').classList.remove('hidden');
         }
     });
@@ -4516,6 +4691,11 @@
             document.getElementById('pauseModal').classList.add('hidden');
             gameState = 'playing';
         }
+    });
+    document.getElementById('pauseSaveAndQuitBtn').addEventListener('click', () => {
+        saveCurrentRunAtFloorBoundary(currentFloor);
+        returnToMainMenu();
+        showEventToast(`💾 บันทึกความคืบหน้าไว้ที่ชั้น B${currentFloor} แล้ว! สามารถกดเล่นต่อได้ทุกเมื่อ`, 3200);
     });
 
     document.getElementById('btnToggleBgm').addEventListener('click', () => {
