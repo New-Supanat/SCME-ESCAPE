@@ -133,13 +133,13 @@
     <div id="ghostMutationModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="max-w-xl w-full bg-zinc-950 border-2 border-red-600/65 rounded-3xl p-5 sm:p-7 text-center shadow-[0_0_60px_rgba(220,38,38,0.45)] my-auto">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/90 border border-red-500/50 text-red-300 text-[10px] font-extrabold tracking-widest uppercase">
-                ⚠️ CONTAINMENT SCAN — <span id="mutationFloorBadge">FLOOR B1</span>
+                ⚠️ CONTAINMENT SCAN — <span id="mutationFloorBadge">FLOOR B1 (13x13)</span>
             </div>
             <h2 class="horror-title text-4xl sm:text-5xl text-red-500 title-glow mt-2">SPECIMEN MUTATION DETECTED</h2>
-            <p class="text-xs text-zinc-400 mt-1">ในชั้นนี้ ร่างทดลองไม่เพิ่มความเร็วตามปกติ แต่ได้รับ <b class="text-red-300">เปิร์กกลายพันธุ์แบบสุ่ม</b> ดังนี้:</p>
+            <p class="text-xs text-zinc-400 mt-1">ในชั้นนี้ ร่างทดลองได้รับ <b class="text-red-300">บัฟกลายพันธุ์ 1 อย่าง</b> ดังนี้:</p>
 
             <div id="ghostMutationCardsContainer" class="mt-4 space-y-2.5 text-left">
-                <!-- Populated dynamically with the Ghost's rolled perks for this floor -->
+                <!-- Populated dynamically with the Ghost's 1 rolled perk for this floor -->
             </div>
 
             <button type="button" id="acknowledgeMutationBtn" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-lg transition">
@@ -384,7 +384,7 @@
         <div class="my-auto py-3 flex flex-col items-center text-center max-w-2xl mx-auto w-full">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-950/75 border border-red-700/50 text-red-300 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase mb-2 backdrop-blur-md">
                 <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                MUTATION ROGUELIKE // 30 PLAYER PERKS • 30 SPECIMEN PERKS
+                BALANCED EDITION // COMPACT FLOORS • 1 GHOST BUFF PER FLOOR
             </div>
 
             <h1 class="horror-title title-glow text-5xl sm:text-7xl text-red-600 leading-none select-none">
@@ -480,13 +480,13 @@
 
         <!-- Bottom Minimal Tip Strip -->
         <div class="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[10px] sm:text-xs text-zinc-400 text-center">
-            <div><span class="text-red-400 font-bold">🧬 สุ่มเปิร์กผีทุกชั้น (30 แบบ)</span> = ผีกลายพันธุ์ต่างกันทุกรอบ!</div>
-            <div><span class="text-amber-300 font-bold">👑 5 เปิร์ก Legendary</span> = ต้องทำเงื่อนไขลับสำเร็จก่อนจึงจะปลดล็อกซื้อได้!</div>
+            <div><span class="text-emerald-400 font-bold">🗺️ แมพชั้นแรกกระชับขึ้น (13x13)</span> = เดินง่าย ไม่หลงทาง!</div>
+            <div><span class="text-red-400 font-bold">🧬 ผีได้บัฟชั้นละ 1 อย่าง</span> = อ่านเกมและวางแผนแก้ทางได้!</div>
         </div>
     </div>
 
     <!-- ====================================================================== -->
-    <!-- MAIN MENU UNLOCK SHOP & LOADOUT EQUIP MODAL (TIERED PRICING + LEGENDARY)-->
+    <!-- MAIN MENU UNLOCK SHOP & LOADOUT EQUIP MODAL (FIXED CLOUD SYNC BUG!)    -->
     <!-- ====================================================================== -->
     <div id="mainShopModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="max-w-5xl w-full bg-zinc-950 border border-amber-500/45 rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(245,158,11,0.3)] my-auto">
@@ -538,7 +538,7 @@
                     <h2 class="text-lg sm:text-xl font-extrabold text-red-400 flex items-center gap-2">
                         <span>🧬</span> สารานุกรมการกลายพันธุ์ของผี (30 Specimen Mutations)
                     </h2>
-                    <p class="text-[11px] text-zinc-400">ในแต่ละชั้น ผีจะสุ่มได้รับเปิร์กเหล่านี้แทนการเพิ่มความเร็วแบบตายตัว</p>
+                    <p class="text-[11px] text-zinc-400">ในแต่ละชั้น ผีจะสุ่มได้รับบัฟกลายพันธุ์ 1 อย่าง (ชั้น 1–3 จะสุ่มเฉพาะบัฟระดับเริ่มต้น)</p>
                 </div>
                 <button type="button" id="closeGhostCodexBtn" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold flex items-center justify-center border border-zinc-700">
                     ✕
@@ -745,7 +745,7 @@
         <div class="max-w-xl w-full bg-zinc-950 border border-purple-500/40 rounded-3xl p-5 sm:p-6 shadow-[0_0_40px_rgba(168,85,247,0.25)] my-auto">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                 <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                    <span>📖</span> คู่มือเอาชีวิตรอด — SCME Escape Mutation
+                    <span>📖</span> คู่มือเอาชีวิตรอด — SCME Escape
                 </h2>
                 <button type="button" id="closeGuideBtn" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold flex items-center justify-center border border-zinc-700">
                     ✕
@@ -753,17 +753,14 @@
             </div>
 
             <div class="mt-4 space-y-3 text-xs sm:text-sm text-zinc-300 max-h-[65vh] overflow-y-auto pr-1">
-                <div class="bg-red-950/35 border border-red-500/40 rounded-2xl p-3.5">
-                    <div class="font-bold text-red-300 text-sm mb-1">🧬 ระบบสุ่มการกลายพันธุ์ของผี (30 Specimen Perks)</div>
-                    <p class="text-xs text-zinc-200">ในแต่ละชั้น ผีไม่ได้แค่เดินเร็วขึ้นตามชั้นอีกต่อไป แต่จะ <b>สุ่มได้รับเปิร์กกลายพันธุ์ 1–2 อย่าง</b> ก่อนเริ่มชั้นนั้น เช่น วาร์ปดักหน้า, แยกร่าง 2 ตัวแต่วิ่งช้าลง, ล่องหนในความมืด, หรือดูดพลังงานไฟฉายผู้เล่น</p>
+                <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-3.5">
+                    <div class="font-bold text-emerald-300 text-sm mb-1">🗺️ โครงสร้างตึกวิทย์แบบไต่ระดับความลึก</div>
+                    <p class="text-xs text-zinc-200">ชั้น <b>B1 (13x13)</b> และ <b>B2 (15x15)</b> จะมีขนาดกะทัดรัด เดินหาง่าย และผีเดินช้ากว่าปกติ เพื่อให้คุณเก็บตัวอย่างสารเคมีและสะสม <b>🧪 Soul Shards</b> มาปลดล็อกเปิร์กในร้านค้าได้คล่องตัว ก่อนที่ตึกจะขยายใหญ่ขึ้นในชั้นลึกๆ!</p>
                 </div>
 
-                <div class="bg-amber-950/35 border border-amber-500/40 rounded-2xl p-3.5">
-                    <div class="font-bold text-amber-300 text-sm mb-1">👑 เปิร์กผู้เล่น 30 แบบ & เงื่อนไขปลดล็อกระดับ Legendary</div>
-                    <ul class="list-disc list-inside space-y-1 text-zinc-200 text-xs">
-                        <li><b>COMMON (30–45 🧪) / RARE (75–95 🧪) / EPIC (160–210 🧪):</b> ซื้อปลดล็อกได้ทันทีในร้านค้าหน้าหลัก</li>
-                        <li><b>👑 LEGENDARY (300–450 🧪):</b> มี 5 เปิร์กสุดโกงที่ <b>ถูกล็อกเงื่อนไขลับไว้</b> (เช่น พิชิตชั้น B5, ชนะโหมด Nightmare, หรือเก็บตัวอย่างครบ 300 หลอด) ต้องทำเงื่อนไขสำเร็จก่อนจึงจะซื้อหรือสุ่มเจอได้!</li>
-                    </ul>
+                <div class="bg-red-950/35 border border-red-500/40 rounded-2xl p-3.5">
+                    <div class="font-bold text-red-300 text-sm mb-1">🧬 ระบบบัฟของผี (1 บัฟต่อชั้น)</div>
+                    <p class="text-xs text-zinc-200">ในทุกชั้น ผีจะสุ่มได้รับ <b>บัฟกลายพันธุ์ 1 อย่าง</b> จากทั้งหมด 30 แบบ (โดยชั้น B1–B3 จะสุ่มเฉพาะบัฟระดับเริ่มต้นที่รับมือได้ง่าย)</p>
                 </div>
             </div>
 
@@ -836,7 +833,7 @@
 
     <script>
     // ========================================================================
-    // 0. FIREBASE GOOGLE AUTH & CLOUD SAVE CONFIGURATION
+    // 0. FIREBASE GOOGLE AUTH & CLOUD SAVE (FIXED PURCHASE OVERWRITE BUG!)
     // ========================================================================
     const FIREBASE_CONFIG = {
         apiKey: "AIzaSyANE6R2h56X48eUP6mSPy-pi3SAaKUtfK4",
@@ -851,6 +848,7 @@
     let firebaseAuth = null;
     let firebaseDb = null;
     let currentGoogleUser = null;
+    let localSaveTimestamp = 0;
 
     function isFirebaseConfigured() {
         return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && typeof firebase !== 'undefined');
@@ -874,7 +872,7 @@
                 currentGoogleUser = user;
                 updateAuthUI(user);
                 if (user) {
-                    await syncUserCloudProfile(user);
+                    await initialCloudMergeOnLogin(user);
                 }
             });
         } catch (err) {
@@ -940,16 +938,17 @@
         }
     }
 
-    async function syncUserCloudProfile(user) {
+    // Runs ONLY ONCE when logging in to merge cloud & local progress safely
+    async function initialCloudMergeOnLogin(user) {
         if (!firebaseDb || !user) return;
         try {
             const docRef = firebaseDb.collection('users').doc(user.uid);
             const snap = await docRef.get();
             if (snap.exists) {
                 const data = snap.data();
-                if (typeof data.soulShards === 'number' && data.soulShards > soulShards) {
-                    soulShards = data.soulShards;
-                }
+                const cloudTs = typeof data.localSaveTimestamp === 'number' ? data.localSaveTimestamp : 0;
+
+                // Union all unlocked items/perks/beams so nothing ever disappears
                 if (Array.isArray(data.unlockedBeams)) {
                     data.unlockedBeams.forEach(b => { if (!unlockedBeams.includes(b)) unlockedBeams.push(b); });
                 }
@@ -959,6 +958,13 @@
                 if (Array.isArray(data.unlockedItems)) {
                     data.unlockedItems.forEach(it => { if (!unlockedItems.includes(it)) unlockedItems.push(it); });
                 }
+
+                // Take whichever shard balance has the newer timestamp!
+                if (cloudTs > localSaveTimestamp && typeof data.soulShards === 'number') {
+                    soulShards = data.soulShards;
+                    localSaveTimestamp = cloudTs;
+                }
+
                 if (typeof data.deepestFloor === 'number' && data.deepestFloor > deepestFloorRecord) {
                     deepestFloorRecord = data.deepestFloor;
                 }
@@ -973,10 +979,22 @@
                 updateBeamButtonsUI();
                 updateLoadoutCardsUI();
             }
+            await pushUserProfileToCloud(user);
+        } catch (e) {
+            console.warn('Cloud merge error:', e);
+        }
+    }
+
+    // Direct write to Firestore when buying or earning rewards (never overwrites local currency back!)
+    async function pushUserProfileToCloud(user) {
+        if (!firebaseDb || !user) return;
+        try {
+            const docRef = firebaseDb.collection('users').doc(user.uid);
             await docRef.set({
                 displayName: user.displayName || 'Researcher',
                 photoURL: user.photoURL || '',
                 soulShards: soulShards,
+                localSaveTimestamp: localSaveTimestamp,
                 unlockedBeams: unlockedBeams,
                 unlockedPerks: unlockedPerks,
                 unlockedItems: unlockedItems,
@@ -985,7 +1003,7 @@
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
         } catch (e) {
-            console.warn('Cloud sync error:', e);
+            console.warn('Cloud write error:', e);
         }
     }
 
@@ -1555,39 +1573,39 @@
     }
 
     // ========================================================================
-    // 4. 30 SPECIMEN (GHOST) MUTATION PERKS (ROLLED EVERY FLOOR!)
+    // 4. 30 SPECIMEN (GHOST) MUTATION PERKS (1 BUFF PER FLOOR!)
     // ========================================================================
     const GHOST_PERK_CATALOG = [
-        { id: 'g_swift', icon: '💨', name: 'Adrenal Mutation', tag: 'SPEED +16%', desc: 'กล้ามเนื้อกลายพันธุ์ ทำให้เคลื่อนที่เร็วขึ้น +16% ตลอดทั้งชั้น', speedMult: 1.16 },
-        { id: 'g_twin_split', icon: '👯', name: 'Mitosis Split (ร่างคู่แฝด)', tag: '2 BODIES / -14% SPD', desc: 'แบ่งเซลล์ออกเป็นร่างทดลอง 2 ตัวพร้อมกัน! แต่แต่ละตัวเคลื่อนที่ช้าลง -14%', spawnTwin: true, speedMult: 0.86 },
-        { id: 'g_blink_warp', icon: '🌀', name: 'Phase Blink', tag: 'TELEPORT AMBUSH', desc: 'สามารถวาร์ปข้ามห้องมาดักหน้าผู้เล่นได้บ่อยขึ้นทุก 15 วินาที', blinkInterval: 15 },
-        { id: 'g_emp_aura', icon: '🪫', name: 'Electromagnetic Leech', tag: 'BATTERY DRAIN', desc: 'แผ่สนามแม่เหล็กรบกวน เมื่อเข้าใกล้ในระยะ 5.5 เมตร แบตไฟฉายผู้เล่นจะลดไวขึ้น x2.5', empAura: true },
-        { id: 'g_bloodhound', icon: '👃', name: 'Hyper Olfactory', tag: 'WIDE TRACKING', desc: 'ประสาทรับกลิ่นเฉียบคม ตรวจจับเสียงฝีเท้าและแสงไฟฉายได้ไกลขึ้น +45%', detectMult: 1.45 },
-        { id: 'g_stun_resist', icon: '🕶️', name: 'Cataract Armor', tag: '50% STUN RESIST', desc: 'กระจกตาหนาพิเศษ ลดระยะเวลาติดสตันจากแฟลชและกับดักลง 50%', stunResist: 0.5 },
-        { id: 'g_silent_stalker', icon: '🤫', name: 'Mute Vocal Cords', tag: 'NO HEARTBEAT / RADAR', desc: 'เคลื่อนที่ไร้เสียงหัวใจเต้นเตือน และซ่อนตัวจากเรดาร์มินิแมพจนกว่าจะเข้าใกล้ 3 เมตร', stealthGhost: true },
-        { id: 'g_juggernaut', icon: '🦍', name: 'Brute Colossus', tag: 'SLOW + SMASH DOORS', desc: 'ตัวใหญ่และเดินช้าลง -12% แต่พุ่งชนทำลายประตูกั้นเขตชีวภาพพังทันที!', speedMult: 0.88, smashDoors: true },
-        { id: 'g_light_rage', icon: '🔦', name: 'Photophobia Fury', tag: 'FAST VS FLASHLIGHT', desc: 'เกลียดแสงไฟ! หากผู้เล่นเปิดไฟฉาย ร่างทดลองจะคลั่งและวิ่งไวขึ้น +26%', lightRage: true },
-        { id: 'g_dark_hunter', icon: '🌑', name: 'Nocturnal Predator', tag: 'FAST IN DARKNESS', desc: 'ล่าเหยื่อในความมืด! หากผู้เล่นปิดไฟฉาย ร่างทดลองจะวิ่งไวขึ้น +24%', darkHunter: true },
-        { id: 'g_static_jam', icon: '📺', name: 'Signal Interference', tag: 'JAMMED RADAR', desc: 'ปล่อยคลื่นรบกวนเรดาร์ ทำให้ระยะสแกนมินิแมพของผู้เล่นแคบลง 45%', jamRadar: true },
-        { id: 'g_early_enrage', icon: '🔥', name: 'Volatile Temper', tag: 'EARLY RAGE', desc: 'เข้าสู่โหมดคลั่งทันทีเมื่อเหลือหลอดตัวอย่าง 15 หลอดสุดท้าย!', earlyRage: 15 },
-        { id: 'g_relentless', icon: '🩸', name: 'Relentless Pursuit', tag: 'LONG MEMORY', desc: 'เมื่อเห็นตัวผู้เล่นแล้ว จะไล่ตามรอยต่อเนื่องนานถึง 12 วินาที', chaseMemory: 12 },
-        { id: 'g_corner_dash', icon: '⚡', name: 'Predator Lunge', tag: 'CLOSE BURST', desc: 'เมื่อเข้าใกล้ผู้เล่นในระยะ 4.5 เมตร จะพุ่งกระโจนเร็วขึ้น +22%', closeBurst: true },
-        { id: 'g_heavy_steps', icon: '🫨', name: 'Seismic Tremor', tag: 'SCREEN SHAKE', desc: 'ฝีเท้าหนักหน่วง ทำให้หน้าจอผู้เล่นสั่นสะเทือนเมื่อเข้าใกล้ในระยะ 7 เมตร', seismic: true },
-        { id: 'g_tri_split', icon: '🔱', name: 'Tri-Cell Swarm (3 ร่าง!)', tag: '3 BODIES / -24% SPD', desc: 'แตกตัวเป็น 3 ร่างในชั้นนี้! แต่ความเร็วลดลง -24% (ช้ามากแต่ดักทุกทาง)', spawnTri: true, speedMult: 0.76 },
-        { id: 'g_server_guard', icon: '🖥️', name: 'Terminal Sentinel', tag: 'ALTAR PATROL', desc: 'คอยเฝ้าตู้เซิร์ฟเวอร์สีม่วง และรู้ตัวทันทีที่ผู้เล่นเริ่มแฮ็กตู้!', guardAltar: true },
-        { id: 'g_vial_sense', icon: '🧪', name: 'Reagent Resonance', tag: 'SENSE PICKUPS', desc: 'รับรู้ตำแหน่งผู้เล่นทุกครั้งที่ผู้เล่นเก็บหลอดตัวอย่างสารเคมี!', vialSense: true },
-        { id: 'g_sprint_hunter', icon: '👟', name: 'Acoustic Echo', tag: 'HEAR SPRINT FAR', desc: 'ได้ยินเสียงวิ่ง Sprint ของผู้เล่นทะลุกำแพงไกลถึง 14 เมตร!', hearSprintFar: true },
-        { id: 'g_toxic_trail', icon: '☣️', name: 'Bio-Spore Fog', tag: 'DIM VISIBILITY', desc: 'ปล่อยสปอร์พิษในอากาศ ทำให้ระยะส่องสว่างของไฟฉายสั้นลง 20%', sporeFog: true },
-        { id: 'g_marathon', icon: '♾️', name: 'Tireless Stalker', tag: 'STEADY PACE +10%', desc: 'ความอึดไร้ขีดจำกัด ความเร็วพื้นฐานเพิ่มขึ้น +10% และไม่ชะลอตัวเวลาเลี้ยว', speedMult: 1.10 },
-        { id: 'g_glass_caller', icon: '💥', name: 'Shard Amplifier', tag: 'EXTRA GLASS TRAPS', desc: 'สร้างเศษแก้วบีกเกอร์เพิ่มทั่วทางเดิน +6 จุด เพื่อดักฟังเสียงผู้เล่น', extraGlass: true },
-        { id: 'g_ambush_master', icon: '🎭', name: 'Shadow Ambusher', tag: 'CLOSE SPAWN', desc: 'เริ่มต้นชั้นในตำแหน่งที่ใกล้จุดเริ่มต้นของผู้เล่นมากกว่าปกติ', closeSpawn: true },
-        { id: 'g_leech_stamina', icon: '😮‍💨', name: 'Fear Paralysis', tag: 'DRAIN STAMINA', desc: 'รังสีความกลัว ทำให้ Stamina ผู้เล่นฟื้นตัวช้าลง 35% เมื่ออยู่ในระยะ 6 เมตร', fearDrain: true },
-        { id: 'g_unstoppable', icon: '🛡️', name: 'Chitin Exoskeleton', tag: 'IMMUNE TO SLOW', desc: 'เปลือกแข็งหุ้มตัว ต้านทานความเย็นและการชะลอความเร็วทุกชนิด', immuneSlow: true },
-        { id: 'g_overclock', icon: '⏱️', name: 'Escalating Pulse', tag: 'FASTER OVER TIME', desc: 'ยิ่งเวลาผ่านไปในชั้นนี้นานเท่าไร ร่างทดลองจะยิ่งวิ่งเร็วขึ้นเรื่อยๆ!', escalating: true },
-        { id: 'g_shadow_cloak', icon: '👻', name: 'Optical Camouflage', tag: 'FLICKER VISIBILITY', desc: 'พรางตัวกึ่งโปร่งแสงเมื่ออยู่ห่างจากแสงไฟฉาย', speedMult: 1.06 },
-        { id: 'g_twin_fast', icon: '⚔️', name: 'Alpha & Beta Pair', tag: '2 BODIES / -8% SPD', desc: 'ออกล่าเป็นคู่ 2 ตัว โดยลดความเร็วลงเพียง -8% เท่านั้น!', spawnTwin: true, speedMult: 0.92 },
-        { id: 'g_berserker', icon: '💢', name: 'Unstable Rage', tag: 'PERMANENT RAGE / -10% SPD', desc: 'คลั่งไล่ล่าผู้เล่นตลอดเวลาตั้งแต่เริ่มด่าน แต่เดินช้าลง -10%', permaRage: true, speedMult: 0.90 },
-        { id: 'g_docile', icon: '💤', name: 'Sedated Specimen', tag: 'RARE: -18% SPEED', desc: 'โชคดี! ยาสลบยังออกฤทธิ์อยู่ ทำให้ร่างทดลองเดินช้าลง -18% ในชั้นนี้', speedMult: 0.82 }
+        { id: 'g_swift', tier: 'MID', icon: '💨', name: 'Adrenal Mutation', tag: 'SPEED +14%', desc: 'กล้ามเนื้อกลายพันธุ์ ทำให้เคลื่อนที่เร็วขึ้น +14% ตลอดทั้งชั้น', speedMult: 1.14 },
+        { id: 'g_twin_split', tier: 'MID', icon: '👯', name: 'Mitosis Split (ร่างคู่แฝด)', tag: '2 BODIES / -18% SPD', desc: 'แบ่งเซลล์ออกเป็นร่างทดลอง 2 ตัวพร้อมกัน! แต่แต่ละตัวเคลื่อนที่ช้าลง -18%', spawnTwin: true, speedMult: 0.82 },
+        { id: 'g_blink_warp', tier: 'MID', icon: '🌀', name: 'Phase Blink', tag: 'TELEPORT AMBUSH', desc: 'สามารถวาร์ปข้ามห้องมาดักหน้าผู้เล่นได้ทุก 18 วินาที', blinkInterval: 18 },
+        { id: 'g_emp_aura', tier: 'EARLY', icon: '🪫', name: 'Electromagnetic Leech', tag: 'BATTERY DRAIN', desc: 'แผ่สนามแม่เหล็กรบกวน เมื่อเข้าใกล้ในระยะ 5.0 เมตร แบตไฟฉายผู้เล่นจะลดไวขึ้น x2.0', empAura: true },
+        { id: 'g_bloodhound', tier: 'MID', icon: '👃', name: 'Hyper Olfactory', tag: 'WIDE TRACKING', desc: 'ประสาทรับกลิ่นเฉียบคม ตรวจจับเสียงฝีเท้าและแสงไฟฉายได้ไกลขึ้น +35%', detectMult: 1.35 },
+        { id: 'g_stun_resist', tier: 'EARLY', icon: '🕶️', name: 'Cataract Armor', tag: '40% STUN RESIST', desc: 'กระจกตาหนาพิเศษ ลดระยะเวลาติดสตันจากแฟลชและกับดักลง 40%', stunResist: 0.6 },
+        { id: 'g_silent_stalker', tier: 'MID', icon: '🤫', name: 'Mute Vocal Cords', tag: 'NO HEARTBEAT / RADAR', desc: 'เคลื่อนที่ไร้เสียงหัวใจเต้นเตือน และซ่อนตัวจากเรดาร์มินิแมพจนกว่าจะเข้าใกล้ 3.5 เมตร', stealthGhost: true },
+        { id: 'g_juggernaut', tier: 'EARLY', icon: '🦍', name: 'Brute Colossus', tag: 'SLOW -14% + SMASH DOORS', desc: 'ตัวใหญ่และเดินช้าลง -14% แต่พุ่งชนทำลายประตูกั้นเขตชีวภาพพังทันที!', speedMult: 0.86, smashDoors: true },
+        { id: 'g_light_rage', tier: 'MID', icon: '🔦', name: 'Photophobia Fury', tag: 'FAST VS FLASHLIGHT', desc: 'เกลียดแสงไฟ! หากผู้เล่นเปิดไฟฉาย ร่างทดลองจะวิ่งไวขึ้น +20%', lightRage: true },
+        { id: 'g_dark_hunter', tier: 'MID', icon: '🌑', name: 'Nocturnal Predator', tag: 'FAST IN DARKNESS', desc: 'ล่าเหยื่อในความมืด! หากผู้เล่นปิดไฟฉาย ร่างทดลองจะวิ่งไวขึ้น +20%', darkHunter: true },
+        { id: 'g_static_jam', tier: 'EARLY', icon: '📺', name: 'Signal Interference', tag: 'JAMMED RADAR', desc: 'ปล่อยคลื่นรบกวนเรดาร์ ทำให้ระยะสแกนมินิแมพของผู้เล่นแคบลง 40%', jamRadar: true },
+        { id: 'g_early_enrage', tier: 'MID', icon: '🔥', name: 'Volatile Temper', tag: 'EARLY RAGE', desc: 'เข้าสู่โหมดคลั่งทันทีเมื่อเหลือหลอดตัวอย่าง 12 หลอดสุดท้าย!', earlyRage: 12 },
+        { id: 'g_relentless', tier: 'MID', icon: '🩸', name: 'Relentless Pursuit', tag: 'LONG MEMORY', desc: 'เมื่อเห็นตัวผู้เล่นแล้ว จะไล่ตามรอยต่อเนื่องนานถึง 11 วินาที', chaseMemory: 11 },
+        { id: 'g_corner_dash', tier: 'MID', icon: '⚡', name: 'Predator Lunge', tag: 'CLOSE BURST', desc: 'เมื่อเข้าใกล้ผู้เล่นในระยะ 4.0 เมตร จะพุ่งกระโจนเร็วขึ้น +18%', closeBurst: true },
+        { id: 'g_heavy_steps', tier: 'EARLY', icon: '🫨', name: 'Seismic Tremor', tag: 'SCREEN SHAKE', desc: 'ฝีเท้าหนักหน่วง ทำให้หน้าจอผู้เล่นสั่นสะเทือนเมื่อเข้าใกล้ในระยะ 6.5 เมตร', seismic: true },
+        { id: 'g_tri_split', tier: 'LATE', icon: '🔱', name: 'Tri-Cell Swarm (3 ร่าง!)', tag: '3 BODIES / -26% SPD', desc: 'แตกตัวเป็น 3 ร่างในชั้นนี้! แต่ความเร็วลดลง -26% (ช้ามากแต่ดักทุกทาง)', spawnTri: true, speedMult: 0.74 },
+        { id: 'g_server_guard', tier: 'EARLY', icon: '🖥️', name: 'Terminal Sentinel', tag: 'ALTAR PATROL', desc: 'คอยเฝ้าตู้เซิร์ฟเวอร์สีม่วง และรู้ตัวทันทีที่ผู้เล่นเริ่มแฮ็กตู้!', guardAltar: true },
+        { id: 'g_vial_sense', tier: 'EARLY', icon: '🧪', name: 'Reagent Resonance', tag: 'SENSE PICKUPS', desc: 'รับรู้ตำแหน่งผู้เล่นชั่วคราวทุกครั้งที่ผู้เล่นเก็บหลอดตัวอย่างสารเคมี!', vialSense: true },
+        { id: 'g_sprint_hunter', tier: 'MID', icon: '👟', name: 'Acoustic Echo', tag: 'HEAR SPRINT FAR', desc: 'ได้ยินเสียงวิ่ง Sprint ของผู้เล่นทะลุกำแพงไกลถึง 13 เมตร!', hearSprintFar: true },
+        { id: 'g_toxic_trail', tier: 'EARLY', icon: '☣️', name: 'Bio-Spore Fog', tag: 'DIM VISIBILITY', desc: 'ปล่อยสปอร์พิษในอากาศ ทำให้ระยะส่องสว่างของไฟฉายสั้นลง 18%', sporeFog: true },
+        { id: 'g_marathon', tier: 'MID', icon: '♾️', name: 'Tireless Stalker', tag: 'STEADY PACE +10%', desc: 'ความอึดไร้ขีดจำกัด ความเร็วพื้นฐานเพิ่มขึ้น +10%', speedMult: 1.10 },
+        { id: 'g_glass_caller', tier: 'EARLY', icon: '💥', name: 'Shard Amplifier', tag: 'EXTRA GLASS TRAPS', desc: 'สร้างเศษแก้วบีกเกอร์เพิ่มทั่วทางเดิน +4 จุด เพื่อดักฟังเสียงผู้เล่น', extraGlass: true },
+        { id: 'g_ambush_master', tier: 'LATE', icon: '🎭', name: 'Shadow Ambusher', tag: 'CLOSE SPAWN', desc: 'เริ่มต้นชั้นในตำแหน่งที่ใกล้จุดเริ่มต้นของผู้เล่นมากกว่าปกติ', closeSpawn: true },
+        { id: 'g_leech_stamina', tier: 'EARLY', icon: '😮‍💨', name: 'Fear Paralysis', tag: 'DRAIN STAMINA', desc: 'รังสีความกลัว ทำให้ Stamina ผู้เล่นฟื้นตัวช้าลง 30% เมื่ออยู่ในระยะ 5.5 เมตร', fearDrain: true },
+        { id: 'g_unstoppable', tier: 'MID', icon: '🛡️', name: 'Chitin Exoskeleton', tag: 'IMMUNE TO SLOW', desc: 'เปลือกแข็งหุ้มตัว ต้านทานความเย็นและการชะลอความเร็วทุกชนิด', immuneSlow: true },
+        { id: 'g_overclock', tier: 'LATE', icon: '⏱️', name: 'Escalating Pulse', tag: 'FASTER OVER TIME', desc: 'ยิ่งเวลาผ่านไปในชั้นนี้นานเท่าไร ร่างทดลองจะยิ่งวิ่งเร็วขึ้นเรื่อยๆ!', escalating: true },
+        { id: 'g_shadow_cloak', tier: 'MID', icon: '👻', name: 'Optical Camouflage', tag: 'FLICKER VISIBILITY', desc: 'พรางตัวกึ่งโปร่งแสงเมื่ออยู่ห่างจากแสงไฟฉาย', speedMult: 1.05 },
+        { id: 'g_twin_fast', tier: 'LATE', icon: '⚔️', name: 'Alpha & Beta Pair', tag: '2 BODIES / -10% SPD', desc: 'ออกล่าเป็นคู่ 2 ตัว โดยลดความเร็วลงเพียง -10% เท่านั้น!', spawnTwin: true, speedMult: 0.90 },
+        { id: 'g_berserker', tier: 'LATE', icon: '💢', name: 'Unstable Rage', tag: 'PERMANENT RAGE / -12% SPD', desc: 'คลั่งไล่ล่าผู้เล่นตลอดเวลาตั้งแต่เริ่มด่าน แต่เดินช้าลง -12%', permaRage: true, speedMult: 0.88 },
+        { id: 'g_docile', tier: 'EARLY', icon: '💤', name: 'Sedated Specimen', tag: 'LUCKY: -18% SPEED', desc: 'โชคดี! ยาสลบยังออกฤทธิ์อยู่ ทำให้ร่างทดลองเดินช้าลง -18% ในชั้นนี้', speedMult: 0.82 }
     ];
 
     let activeGhostPerks = [];
@@ -1597,18 +1615,16 @@
         return activeGhostPerks.some(p => p.id === id);
     }
 
+    // Always rolls EXACTLY 1 Ghost Buff per floor, scaled fairly by floor depth!
     function rollGhostPerksForFloor(floorNum) {
-        if (floorNum <= 1) {
-            // Floor B1 rolls 1 mild mutation so the player experiences the reveal system right away!
-            const mildPool = GHOST_PERK_CATALOG.filter(p =>
-                ['g_docile', 'g_heavy_steps', 'g_vial_sense', 'g_glass_caller', 'g_twin_split'].includes(p.id)
-            );
-            const pick = mildPool[Math.floor(Math.random() * mildPool.length)];
-            return [pick];
+        let candidatePool = GHOST_PERK_CATALOG;
+        if (floorNum <= 2) {
+            candidatePool = GHOST_PERK_CATALOG.filter(p => p.tier === 'EARLY');
+        } else if (floorNum <= 5) {
+            candidatePool = GHOST_PERK_CATALOG.filter(p => p.tier === 'EARLY' || p.tier === 'MID');
         }
-        const count = floorNum >= 5 ? 2 : 1;
-        const shuffled = [...GHOST_PERK_CATALOG].sort(() => Math.random() - 0.5);
-        return shuffled.slice(0, count);
+        const pick = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+        return [pick];
     }
 
     // ========================================================================
@@ -1650,7 +1666,6 @@
     let activeItemSlots = [null, null, null];
     let backpackStashItems = [];
 
-    let holoDecoyUsedThisRun = false;
     let holoDecoyChargesLeft = 0;
     let bioScannerTimer = 0;
     let stealthCloakTimer = 0;
@@ -1667,6 +1682,9 @@
         try {
             const savedShards = parseInt(localStorage.getItem('scme_shards') || '0', 10);
             if (!isNaN(savedShards)) soulShards = savedShards;
+
+            const savedTs = parseInt(localStorage.getItem('scme_save_ts') || '0', 10);
+            if (!isNaN(savedTs)) localSaveTimestamp = savedTs;
 
             const savedFloor = parseInt(localStorage.getItem('scme_deepest_floor') || '1', 10);
             if (!isNaN(savedFloor) && savedFloor >= 1) deepestFloorRecord = savedFloor;
@@ -1704,8 +1722,12 @@
     }
 
     function saveProgressionState(pushToCloud = true) {
+        if (pushToCloud) {
+            localSaveTimestamp = Date.now();
+        }
         try {
             localStorage.setItem('scme_shards', String(soulShards));
+            localStorage.setItem('scme_save_ts', String(localSaveTimestamp));
             localStorage.setItem('scme_deepest_floor', String(deepestFloorRecord));
             localStorage.setItem('scme_beams', JSON.stringify(unlockedBeams));
             localStorage.setItem('scme_active_beam', selectedBeamColor);
@@ -1717,7 +1739,7 @@
         } catch (e) {}
         updateMetaDisplays();
         if (pushToCloud && currentGoogleUser) {
-            syncUserCloudProfile(currentGoogleUser);
+            pushUserProfileToCloud(currentGoogleUser);
         }
     }
 
@@ -1882,12 +1904,12 @@
                         showEventToast(`🧪 Soul Shards ไม่พอ (ต้องการ ${p.unlockCost} 🧪)`);
                         return;
                     }
-                    soulShards -= p.unlockCost;
-                    unlockedPerks.push(p.id);
+                    soulShards = Math.max(0, soulShards - p.unlockCost);
+                    if (!unlockedPerks.includes(p.id)) unlockedPerks.push(p.id);
                     equippedStarterPerkId = p.id;
                     saveProgressionState(true);
                     playPickupSfx('altar');
-                    showEventToast(`🎉 ปลดล็อกและติดตั้ง "${p.name}" แล้ว!`);
+                    showEventToast(`🎉 ปลดล็อก "${p.name}" หัก ${p.unlockCost} 🧪 แล้ว!`);
                 } else if (action === 'equip-perk') {
                     equippedStarterPerkId = id;
                     saveProgressionState(false);
@@ -1901,12 +1923,12 @@
                         showEventToast(`🧪 Soul Shards ไม่พอ (ต้องการ ${it.unlockCost} 🧪)`);
                         return;
                     }
-                    soulShards -= it.unlockCost;
-                    unlockedItems.push(it.id);
+                    soulShards = Math.max(0, soulShards - it.unlockCost);
+                    if (!unlockedItems.includes(it.id)) unlockedItems.push(it.id);
                     equippedStarterItemId = it.id;
                     saveProgressionState(true);
                     playPickupSfx('altar');
-                    showEventToast(`🎉 ปลดล็อกและพก "${it.name}" แล้ว!`);
+                    showEventToast(`🎉 ปลดล็อก "${it.name}" หัก ${it.unlockCost} 🧪 แล้ว!`);
                 } else if (action === 'equip-item') {
                     equippedStarterItemId = id;
                     saveProgressionState(false);
@@ -1952,14 +1974,14 @@
     }
 
     // ========================================================================
-    // 6. ABANDONED SCIENCE BUILDING GENERATOR & GHOST MUTATION REVEAL
+    // 6. DYNAMIC COMPACT MAP GENERATOR & BALANCED GHOST NERFS
     // ========================================================================
-    const MAP_SIZE = 21;
+    let currentMapSize = 13; // Dynamically scales from 13x13 on Floor B1 up to 21x21!
     const CAMERA_FOV = 0.88;
 
     let worldMap = [];
     let wallStyleMap = [];
-    let exitCell = { x: MAP_SIZE - 2, y: 1 };
+    let exitCell = { x: 11, y: 1 };
     let exitUnlocked = false;
 
     let gameState = 'menu';
@@ -2006,10 +2028,19 @@
     let jumpscareTimer = 0;
     let jumpscareTargetBot = null;
 
-    function generateProceduralMaze() {
-        worldMap = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(1));
-        wallStyleMap = Array.from({ length: MAP_SIZE }, (_, y) =>
-            Array.from({ length: MAP_SIZE }, (_, x) => {
+    function getMapSizeForFloor(floorNum) {
+        if (floorNum === 1) return 13; // Compact 13x13 for Floor 1!
+        if (floorNum === 2) return 15; // 15x15 for Floor 2
+        if (floorNum <= 4) return 17;  // 17x17 for Floors 3-4
+        if (floorNum <= 6) return 19;  // 19x19 for Floors 5-6
+        return 21;                     // Full 21x21 for deep floors 7+
+    }
+
+    function generateProceduralMaze(mapDim) {
+        currentMapSize = mapDim;
+        worldMap = Array.from({ length: currentMapSize }, () => Array(currentMapSize).fill(1));
+        wallStyleMap = Array.from({ length: currentMapSize }, (_, y) =>
+            Array.from({ length: currentMapSize }, (_, x) => {
                 const hash = (x * 7 + y * 13) % 10;
                 if (hash < 2) return 1;
                 if (hash === 5) return 2;
@@ -2026,7 +2057,7 @@
             for (const [dx, dy] of dirs) {
                 const nx = cx + dx;
                 const ny = cy + dy;
-                if (nx > 0 && nx < MAP_SIZE - 1 && ny > 0 && ny < MAP_SIZE - 1 && worldMap[ny][nx] === 1) {
+                if (nx > 0 && nx < currentMapSize - 1 && ny > 0 && ny < currentMapSize - 1 && worldMap[ny][nx] === 1) {
                     worldMap[cy + dy / 2][cx + dx / 2] = 0;
                     carve(nx, ny);
                 }
@@ -2035,9 +2066,10 @@
 
         carve(1, 1);
 
+        // Open dead ends into looping science building corridors
         for (let pass = 0; pass < 2; pass++) {
-            for (let y = 1; y < MAP_SIZE - 1; y += 2) {
-                for (let x = 1; x < MAP_SIZE - 1; x += 2) {
+            for (let y = 1; y < currentMapSize - 1; y += 2) {
+                for (let x = 1; x < currentMapSize - 1; x += 2) {
                     if (worldMap[y][x] !== 0) continue;
                     const neighbors = [
                         [x, y - 1, x, y - 2],
@@ -2050,7 +2082,7 @@
                     if (openCount === 1 && Math.random() < 0.90) {
                         const wallCandidates = neighbors
                             .filter(([wx, wy, nx, ny]) =>
-                                nx > 0 && nx < MAP_SIZE - 1 && ny > 0 && ny < MAP_SIZE - 1 &&
+                                nx > 0 && nx < currentMapSize - 1 && ny > 0 && ny < currentMapSize - 1 &&
                                 worldMap[wy][wx] === 1 && worldMap[ny][nx] === 0
                             )
                             .sort(() => Math.random() - 0.5);
@@ -2063,8 +2095,8 @@
             }
         }
 
-        for (let y = 2; y < MAP_SIZE - 2; y++) {
-            for (let x = 2; x < MAP_SIZE - 2; x++) {
+        for (let y = 2; y < currentMapSize - 2; y++) {
+            for (let x = 2; x < currentMapSize - 2; x++) {
                 if (worldMap[y][x] === 1 && Math.random() < 0.30) {
                     const horizOpen = worldMap[y][x - 1] === 0 && worldMap[y][x + 1] === 0 && worldMap[y - 1][x] === 1 && worldMap[y + 1][x] === 1;
                     const vertOpen = worldMap[y - 1][x] === 0 && worldMap[y + 1][x] === 0 && worldMap[y][x - 1] === 1 && worldMap[y][x + 1] === 1;
@@ -2079,7 +2111,7 @@
         worldMap[1][2] = 0;
         worldMap[2][1] = 0;
 
-        exitCell = { x: MAP_SIZE - 2, y: 1 };
+        exitCell = { x: currentMapSize - 2, y: 1 };
         worldMap[exitCell.y][exitCell.x] = 2;
         worldMap[exitCell.y][exitCell.x - 1] = 0;
         worldMap[exitCell.y + 1][exitCell.x] = 0;
@@ -2096,8 +2128,8 @@
         }
 
         const queue = [[sx, sy]];
-        const visited = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(false));
-        const parent = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill(null));
+        const visited = Array.from({ length: currentMapSize }, () => Array(currentMapSize).fill(false));
+        const parent = Array.from({ length: currentMapSize }, () => Array(currentMapSize).fill(null));
         visited[sy][sx] = true;
 
         const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -2112,7 +2144,7 @@
             for (const [dx, dy] of dirs) {
                 const nx = cx + dx;
                 const ny = cy + dy;
-                if (nx >= 0 && ny >= 0 && nx < MAP_SIZE && ny < MAP_SIZE && !visited[ny][nx]) {
+                if (nx >= 0 && ny >= 0 && nx < currentMapSize && ny < currentMapSize && !visited[ny][nx]) {
                     const tile = worldMap[ny][nx];
                     if (tile === 0 || tile === 3) {
                         visited[ny][nx] = true;
@@ -2139,8 +2171,8 @@
 
     function getOpenFloorCells(minDistFromSpawn = 2) {
         const open = [];
-        for (let y = 1; y < MAP_SIZE - 1; y++) {
-            for (let x = 1; x < MAP_SIZE - 1; x++) {
+        for (let y = 1; y < currentMapSize - 1; y++) {
+            for (let x = 1; x < currentMapSize - 1; x++) {
                 if (worldMap[y][x] === 0) {
                     const dist = Math.hypot(x + 0.5 - 1.5, y + 0.5 - 1.5);
                     if (dist >= minDistFromSpawn) {
@@ -2195,7 +2227,6 @@
             currentFloor = 1;
             elapsedTime = 0;
             cursedGhostSpeedBonus = 0;
-            holoDecoyUsedThisRun = false;
             player.battery = 100;
 
             activeRunPerks = equippedStarterPerkId ? [equippedStarterPerkId] : [];
@@ -2210,7 +2241,7 @@
                 activeItemSlots[0] = { id: equippedStarterItemId, charges: itDef ? itDef.startCharges : 1 };
             }
         } else {
-            player.battery = Math.min(100, player.battery + 25);
+            player.battery = Math.min(100, player.battery + 30);
             if (hasRunPerk('emergency_holo') && holoDecoyChargesLeft <= 0) {
                 holoDecoyChargesLeft = 1;
             }
@@ -2224,15 +2255,17 @@
         cryoSlowTimer = 0;
         brokenBulbTimer = 0;
 
-        // Roll Random Specimen Mutation Perks for this floor!
+        // Roll EXACTLY 1 Ghost Buff for this floor!
         activeGhostPerks = rollGhostPerksForFloor(currentFloor);
 
-        document.getElementById('floorDepthBadge').textContent = `FLOOR B${currentFloor}`;
+        const dim = getMapSizeForFloor(currentFloor);
+        generateProceduralMaze(dim);
+
+        document.getElementById('floorDepthBadge').textContent = `FLOOR B${currentFloor} (${dim}x${dim})`;
         document.getElementById('ghostPerkSummaryChip').textContent = activeGhostPerks.map(gp => `${gp.icon} ${gp.name}`).join(' + ');
         updateActiveRelicsHud();
         updateActiveItemSlotsUI();
 
-        generateProceduralMaze();
         exitUnlocked = false;
         isPhonkPhaseActive = false;
         stopAllLoopingAudio();
@@ -2249,11 +2282,11 @@
         player.sprintToggled = false;
         player.adrenalineTimer = 0;
 
-        const targetTerminals = currentFloor === 1 ? 1 : (currentFloor <= 4 ? 2 : 3);
+        const targetTerminals = currentFloor <= 2 ? 1 : (currentFloor <= 5 ? 2 : 3);
         ritualAltars = [];
         unlockedAltarsCount = 0;
         currentAltarProgress = 0;
-        const altarCandidates = getOpenFloorCells(currentFloor === 1 ? 4 : 5);
+        const altarCandidates = getOpenFloorCells(3);
         for (let i = 0; i < targetTerminals && altarCandidates.length > 0; i++) {
             const cell = altarCandidates.shift();
             const autoHackFirst = (i === 0 && hasRunPerk('leg_apex_hacker'));
@@ -2265,7 +2298,7 @@
             });
             if (autoHackFirst) unlockedAltarsCount++;
             for (let j = altarCandidates.length - 1; j >= 0; j--) {
-                if (Math.hypot(altarCandidates[j].x - cell.x, altarCandidates[j].y - cell.y) < 5.0) {
+                if (Math.hypot(altarCandidates[j].x - cell.x, altarCandidates[j].y - cell.y) < 4.0) {
                     altarCandidates.splice(j, 1);
                 }
             }
@@ -2278,11 +2311,11 @@
         }
 
         const vialDensity = currentFloor === 1
-            ? 0.25
-            : Math.min(0.75, 0.34 + (currentFloor - 2) * 0.05);
+            ? 0.28
+            : Math.min(0.68, 0.34 + (currentFloor - 2) * 0.04);
         orbs = [];
-        for (let y = 1; y < MAP_SIZE - 1; y++) {
-            for (let x = 1; x < MAP_SIZE - 1; x++) {
+        for (let y = 1; y < currentMapSize - 1; y++) {
+            for (let x = 1; x < currentMapSize - 1; x++) {
                 if (worldMap[y][x] === 0 && !(x === 1 && y === 1)) {
                     if (Math.random() < vialDensity) {
                         orbs.push({ x: x + 0.5, y: y + 0.5, collected: false });
@@ -2294,22 +2327,22 @@
         collectedOrbsCount = 0;
 
         batteries = [];
-        const batCount = currentFloor === 1 ? 4 : 3;
-        const batCells = getOpenFloorCells(3);
+        const batCount = currentFloor <= 2 ? 3 : 3;
+        const batCells = getOpenFloorCells(2);
         for (let i = 0; i < Math.min(batCount, batCells.length); i++) {
             batteries.push({ x: batCells[i].x, y: batCells[i].y, taken: false });
         }
 
         glassHazards = [];
-        const glassCount = (currentFloor === 1 ? 2 : 4) + (hasGhostPerk('g_extra_glass') ? 6 : 0);
-        const glassCells = getOpenFloorCells(4);
+        const glassCount = (currentFloor <= 2 ? 1 : 3) + (hasGhostPerk('g_glass_caller') ? 4 : 0);
+        const glassCells = getOpenFloorCells(3);
         for (let i = 0; i < Math.min(glassCount, glassCells.length); i++) {
             glassHazards.push({ x: glassCells[i].x, y: glassCells[i].y });
         }
 
         blastSwitches = [];
         blastDoors = [];
-        const doorCells = getOpenFloorCells(4);
+        const doorCells = getOpenFloorCells(3);
         for (let i = 0; i < Math.min(2, doorCells.length); i++) {
             const dc = doorCells[i];
             blastSwitches.push({ x: dc.x, y: dc.y, cooldown: 0 });
@@ -2319,18 +2352,24 @@
         noiseDecoys = [];
         ghostFootprints = [];
 
-        // Spawn Entities based on Ghost Mutation Perks!
+        // Spawn Entities far from player on compact maps!
         entities = [];
-        const minSpawnDist = hasGhostPerk('g_ambush_master') ? 7 : (currentFloor === 1 ? 14 : 11);
+        const minSpawnDist = hasGhostPerk('g_ambush_master')
+            ? Math.max(5, currentMapSize * 0.4)
+            : Math.max(8, currentMapSize - 4);
         const farCells = getOpenFloorCells(minSpawnDist);
+        const fallbackFar = getOpenFloorCells(5).sort((a, b) =>
+            Math.hypot(b.x - 1.5, b.y - 1.5) - Math.hypot(a.x - 1.5, a.y - 1.5)
+        );
+        const spawnPool = farCells.length > 0 ? farCells : fallbackFar;
 
         let desiredGhostCount = 1;
         if (selectedGameMode === 'twin' || hasGhostPerk('g_twin_split') || hasGhostPerk('g_twin_fast')) desiredGhostCount = 2;
         if (hasGhostPerk('g_tri_split')) desiredGhostCount = 3;
 
         for (let g = 0; g < desiredGhostCount; g++) {
-            const spawnIdx = Math.floor((g * farCells.length) / desiredGhostCount);
-            const sp = farCells[spawnIdx] || { x: MAP_SIZE - 2.5, y: MAP_SIZE - 2.5 };
+            const spawnIdx = Math.floor((g * spawnPool.length) / desiredGhostCount);
+            const sp = spawnPool[spawnIdx] || { x: currentMapSize - 2.5, y: currentMapSize - 2.5 };
             entities.push({
                 id: g + 1,
                 x: sp.x,
@@ -2339,7 +2378,7 @@
                 enraged: hasGhostPerk('g_berserker'),
                 alertTarget: null,
                 alertTimer: 0,
-                ambushCooldown: hasGhostPerk('g_blink_warp') ? 15 : 32,
+                ambushCooldown: hasGhostPerk('g_blink_warp') ? 18 : 34,
                 patrolTarget: null,
                 repathTimer: 0,
                 cachedWaypoint: null
@@ -2358,7 +2397,7 @@
     function showGhostMutationRevealModal() {
         gameState = 'mutation_reveal';
         document.getElementById('hudLayer').classList.add('hidden');
-        document.getElementById('mutationFloorBadge').textContent = `FLOOR B${currentFloor}`;
+        document.getElementById('mutationFloorBadge').textContent = `FLOOR B${currentFloor} (${currentMapSize}x${currentMapSize})`;
         document.getElementById('mutationEnterFloorText').textContent = `B${currentFloor}`;
 
         const container = document.getElementById('ghostMutationCardsContainer');
@@ -2387,7 +2426,7 @@
     });
 
     // ========================================================================
-    // 7. SIMULATION, SMOOTH WALL SLIDING, PLAYER PERKS & GHOST PERK ENGINE
+    // 7. SIMULATION, SMOOTH WALL SLIDING, PLAYER PERKS & NERFED EARLY GHOSTS
     // ========================================================================
     function isWalkable(nx, ny, radius = 0.24) {
         const checks = [
@@ -2399,7 +2438,7 @@
         for (const [cx, cy] of checks) {
             const gx = Math.floor(cx);
             const gy = Math.floor(cy);
-            if (gx < 0 || gy < 0 || gx >= MAP_SIZE || gy >= MAP_SIZE) return false;
+            if (gx < 0 || gy < 0 || gx >= currentMapSize || gy >= currentMapSize) return false;
             const tile = worldMap[gy][gx];
             if (tile === 1 || tile === 2 || tile === 4) return false;
         }
@@ -2440,7 +2479,7 @@
         if (!activeRunPerks.includes(chosen.id)) {
             activeRunPerks.push(chosen.id);
         }
-        cursedGhostSpeedBonus += 0.14;
+        cursedGhostSpeedBonus += 0.12;
         updateActiveRelicsHud();
         playPickupSfx('altar');
         showEventToast(`🩸 รับคำสาป! ได้เปิร์ก "${chosen.icon} ${chosen.name}" แต่ร่างทดลองไวขึ้น!`, 3600);
@@ -2474,7 +2513,6 @@
         if (cryoSlowTimer > 0) cryoSlowTimer = Math.max(0, cryoSlowTimer - dt);
         if (freeStrobeCooldown > 0) freeStrobeCooldown = Math.max(0, freeStrobeCooldown - dt);
 
-        // Legendary Chronos Stasis Field: Freezes all ghosts every 18s for 3.5s
         if (hasRunPerk('leg_chronos_loop')) {
             chronosWaveTimer += dt;
             if (chronosWaveTimer >= 18.0) {
@@ -2520,10 +2558,10 @@
         }
 
         const nearestPreDist = entities.reduce((m, e) => Math.min(m, Math.hypot(e.x - player.x, e.y - player.y)), 999);
-        let staminaRegenRate = hasRunPerk('adrenal_surge') ? 28 : 17;
-        if (hasGhostPerk('g_leech_stamina') && nearestPreDist < 6.0) staminaRegenRate *= 0.65;
+        let staminaRegenRate = hasRunPerk('adrenal_surge') ? 28 : 19;
+        if (hasGhostPerk('g_leech_stamina') && nearestPreDist < 5.5) staminaRegenRate *= 0.70;
 
-        let staminaDrainRate = 22;
+        let staminaDrainRate = 20;
         if (hasRunPerk('sturdy_lungs')) staminaDrainRate *= 0.75;
         if (hasRunPerk('adrenal_surge')) staminaDrainRate *= 0.70;
         if (hasRunPerk('leg_void_phantom') && !player.flashlightOn) staminaDrainRate = 0;
@@ -2553,7 +2591,7 @@
         if (hasRunPerk('leg_void_phantom')) { walkMult += 0.22; sprintMult += 0.22; }
         if (hasRunPerk('leg_immortal_researcher')) { walkMult += 0.18; sprintMult += 0.18; }
 
-        const moveSpeed = isSprinting ? (3.55 * sprintMult) : (2.22 * walkMult);
+        const moveSpeed = isSprinting ? (3.60 * sprintMult) : (2.28 * walkMult);
         const moveX = (player.dirX * forwardInput + player.planeX * strafeInput) * moveSpeed * dt;
         const moveY = (player.dirY * forwardInput + player.planeY * strafeInput) * moveSpeed * dt;
         movePlayerWithWallSlide(moveX, moveY);
@@ -2562,10 +2600,10 @@
             if (hasRunPerk('leg_arc_reactor')) {
                 player.battery = 100;
             } else {
-                let drainRate = currentFloor === 1 ? 0.85 : 1.15;
+                let drainRate = currentFloor <= 2 ? 0.75 : 1.05;
                 if (hasRunPerk('copper_wiring')) drainRate *= 0.78;
                 if (hasRunPerk('broken_bulb')) drainRate *= 0.25;
-                if (hasGhostPerk('g_emp_aura') && nearestPreDist < 5.5) drainRate *= 2.5;
+                if (hasGhostPerk('g_emp_aura') && nearestPreDist < 5.0) drainRate *= 2.0;
                 player.battery = Math.max(0, player.battery - drainRate * dt);
                 if (player.battery <= 0) {
                     player.flashlightOn = false;
@@ -2598,7 +2636,7 @@
                 if (hasGhostPerk('g_vial_sense')) {
                     entities.forEach(e => {
                         e.alertTarget = { x: player.x, y: player.y };
-                        e.alertTimer = 4.5;
+                        e.alertTimer = 4.0;
                     });
                 }
 
@@ -2607,7 +2645,7 @@
                 }
 
                 if (selectedGameMode === 'endless') {
-                    const candidates = getOpenFloorCells(4);
+                    const candidates = getOpenFloorCells(3);
                     if (candidates[0]) {
                         orb.x = candidates[0].x;
                         orb.y = candidates[0].y;
@@ -2618,7 +2656,7 @@
         }
 
         const nowRemaining = totalOrbsCount - collectedOrbsCount;
-        const enrageThreshold = hasGhostPerk('g_early_enrage') ? 15 : (currentFloor === 1 ? 5 : 10);
+        const enrageThreshold = hasGhostPerk('g_early_enrage') ? 12 : (currentFloor <= 2 ? 4 : 8);
         if (selectedGameMode !== 'endless' && nowRemaining <= enrageThreshold && nowRemaining > 0) {
             entities.forEach(e => { e.enraged = true; });
             if (!isPhonkPhaseActive) {
@@ -2628,7 +2666,7 @@
             }
         }
 
-        let channelSpeed = currentFloor === 1 ? 0.50 : 0.36;
+        let channelSpeed = currentFloor <= 2 ? 0.55 : 0.38;
         if (hasRunPerk('quantum_decrypt')) channelSpeed *= 1.50;
         if (hasRunPerk('leg_apex_hacker')) channelSpeed *= 2.20;
 
@@ -2639,7 +2677,7 @@
                 if (hasGhostPerk('g_server_guard') && !isMoving) {
                     entities.forEach(e => {
                         e.alertTarget = { x: altar.x, y: altar.y };
-                        e.alertTimer = 5.0;
+                        e.alertTimer = 4.5;
                     });
                 }
                 if (!isMoving) {
@@ -2707,9 +2745,9 @@
         for (const bat of batteries) {
             if (!bat.taken && Math.hypot(player.x - bat.x, player.y - bat.y) < batPickupRadius) {
                 bat.taken = true;
-                player.battery = Math.min(100, player.battery + 42);
+                player.battery = Math.min(100, player.battery + 45);
                 playPickupSfx('bat');
-                showEventToast('🔋 เก็บถ่านอัลคาไลน์ (+42% พลังงาน)');
+                showEventToast('🔋 เก็บถ่านอัลคาไลน์ (+45% พลังงาน)');
             }
         }
 
@@ -2718,7 +2756,7 @@
                 if (!hasRunPerk('soft_soles') && !hasRunPerk('leg_void_phantom')) {
                     entities.forEach(e => {
                         e.alertTarget = { x: player.x, y: player.y };
-                        e.alertTimer = 6.5;
+                        e.alertTimer = 5.5;
                     });
                     if (Math.random() < 0.08) {
                         showEventToast('💥 เหยียบเศษแก้วบีกเกอร์! ร่างทดลองได้ยินเสียงคุณแล้ว!');
@@ -2735,7 +2773,7 @@
                 const by = Math.floor(player.y - player.dirY * 1.4);
                 if (worldMap[by]?.[bx] === 0 && (bx !== Math.floor(player.x) || by !== Math.floor(player.y))) {
                     worldMap[by][bx] = 4;
-                    const doorDur = hasRunPerk('blast_engineer') ? 20.0 : 11.0;
+                    const doorDur = hasRunPerk('blast_engineer') ? 20.0 : 12.0;
                     blastDoors.push({ gx: bx, gy: by, timer: doorDur });
                     showEventToast(`🚧 ปิดประตูเหล็กกั้นเขตชีวภาพ ${doorDur} วินาที!`);
                 }
@@ -2766,7 +2804,7 @@
             if (ghostFootprints[i].life <= 0) ghostFootprints.splice(i, 1);
         }
 
-        // Specimen AI Driven by Rolled Ghost Perks (NOT static floor speed!)
+        // Specimen AI (Nerfed early-floor speed & detection so early floors feel fair!)
         let nearestBotDist = 999;
         for (const bot of entities) {
             const distToPlayer = Math.hypot(player.x - bot.x, player.y - bot.y);
@@ -2777,7 +2815,6 @@
                 continue;
             }
 
-            // Brute Colossus Ghost Perk: Smashes bio-doors instantly
             if (hasGhostPerk('g_juggernaut')) {
                 const bgx = Math.floor(bot.x);
                 const bgy = Math.floor(bot.y);
@@ -2792,7 +2829,7 @@
 
             for (let f = flareTraps.length - 1; f >= 0; f--) {
                 if (Math.hypot(bot.x - flareTraps[f].x, bot.y - flareTraps[f].y) < 0.78) {
-                    const resist = hasGhostPerk('g_stun_resist') ? 0.5 : 1.0;
+                    const resist = hasGhostPerk('g_stun_resist') ? 0.6 : 1.0;
                     bot.stunTimer = 4.5 * resist;
                     careerStats.totalStuns++;
                     flareTraps.splice(f, 1);
@@ -2810,24 +2847,25 @@
                 goalY = noiseDecoys[0].y;
             } else if (stealthCloakTimer > 0) {
                 if (!bot.patrolTarget || Math.hypot(bot.x - bot.patrolTarget.x, bot.y - bot.patrolTarget.y) < 1.2) {
-                    const far = getOpenFloorCells(6);
-                    bot.patrolTarget = far[0] || { x: MAP_SIZE - 2.5, y: MAP_SIZE - 2.5 };
+                    const far = getOpenFloorCells(4);
+                    bot.patrolTarget = far[0] || { x: currentMapSize - 2.5, y: currentMapSize - 2.5 };
                 }
                 goalX = bot.patrolTarget.x;
                 goalY = bot.patrolTarget.y;
             } else {
                 const ghostDarkStealth = hasRunPerk('ghost_dark') && !player.flashlightOn;
                 const phaseDetectMult = hasRunPerk('phase_step') ? 0.68 : 1.0;
-                const ghostDetectBonus = hasGhostPerk('g_bloodhound') ? 1.45 : 1.0;
+                const ghostDetectBonus = hasGhostPerk('g_bloodhound') ? 1.35 : 1.0;
+                const earlyFloorDetectNerf = currentFloor === 1 ? 0.72 : (currentFloor === 2 ? 0.85 : 1.0);
 
-                const baseSprintHear = hasGhostPerk('g_sprint_hunter') ? 14.0 : (hasRunPerk('soft_soles') ? 4.2 : 8.0);
-                const sprintHearDist = baseSprintHear * phaseDetectMult;
-                const detectCloseDist = (ghostDarkStealth ? 2.2 : (currentFloor === 1 ? 4.5 : 6.2)) * phaseDetectMult * ghostDetectBonus;
+                const baseSprintHear = hasGhostPerk('g_sprint_hunter') ? 13.0 : (hasRunPerk('soft_soles') ? 4.0 : 7.2);
+                const sprintHearDist = baseSprintHear * phaseDetectMult * earlyFloorDetectNerf;
+                const detectCloseDist = (ghostDarkStealth ? 2.0 : 5.2) * phaseDetectMult * ghostDetectBonus * earlyFloorDetectNerf;
 
-                const canSeePlayer = !ghostDarkStealth && hasLineOfSight(bot.x, bot.y, player.x, player.y) && (player.flashlightOn || distToPlayer < 4.2 * phaseDetectMult * ghostDetectBonus);
-                const canHearPlayer = (isSprinting && distToPlayer < sprintHearDist) || (player.flashlightOn && distToPlayer < 6.8 * phaseDetectMult * ghostDetectBonus);
+                const canSeePlayer = !ghostDarkStealth && hasLineOfSight(bot.x, bot.y, player.x, player.y) && (player.flashlightOn || distToPlayer < 3.8 * phaseDetectMult * ghostDetectBonus * earlyFloorDetectNerf);
+                const canHearPlayer = (isSprinting && distToPlayer < sprintHearDist) || (player.flashlightOn && distToPlayer < 6.0 * phaseDetectMult * ghostDetectBonus * earlyFloorDetectNerf);
                 const isProvoked = hasRunPerk('provoker_eye');
-                const memoryDur = hasGhostPerk('g_relentless') ? 12.0 : 5.5;
+                const memoryDur = hasGhostPerk('g_relentless') ? 11.0 : (currentFloor === 1 ? 3.5 : 5.0);
 
                 if (canSeePlayer || canHearPlayer || bot.enraged || distToPlayer < detectCloseDist || isProvoked) {
                     bot.alertTarget = { x: player.x, y: player.y };
@@ -2843,22 +2881,21 @@
                         const sectorCells = getOpenFloorCells(2).sort((a, b) =>
                             Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y)
                         );
-                        bot.patrolTarget = sectorCells[Math.min(5, Math.floor(Math.random() * 8))] || { x: player.x, y: player.y };
+                        bot.patrolTarget = sectorCells[Math.min(4, Math.floor(Math.random() * 6))] || { x: player.x, y: player.y };
                     }
                     goalX = bot.patrolTarget.x;
                     goalY = bot.patrolTarget.y;
                 }
             }
 
-            // Phase Blink / Ambush Warp (Blocked if player has Neural Jammer!)
             if (!hasRunPerk('neural_jammer')) {
                 bot.ambushCooldown -= dt;
                 const triggerDist = hasGhostPerk('g_blink_warp') ? 9.5 : 14.5;
-                if (bot.ambushCooldown <= 0 && distToPlayer > triggerDist && currentFloor >= 2 && stealthCloakTimer <= 0) {
-                    bot.ambushCooldown = hasGhostPerk('g_blink_warp') ? 15 : 28;
-                    const ambushCandidates = getOpenFloorCells(6).filter(c => {
+                if (bot.ambushCooldown <= 0 && distToPlayer > triggerDist && currentFloor >= 3 && stealthCloakTimer <= 0) {
+                    bot.ambushCooldown = hasGhostPerk('g_blink_warp') ? 18 : 30;
+                    const ambushCandidates = getOpenFloorCells(5).filter(c => {
                         const d = Math.hypot(c.x - player.x, c.y - player.y);
-                        return d >= 6.8 && d <= 10.0;
+                        return d >= 6.5 && d <= 9.5;
                     });
                     if (ambushCandidates[0]) {
                         bot.x = ambushCandidates[0].x;
@@ -2874,24 +2911,28 @@
                 bot.cachedWaypoint = getNextBfsWaypoint(bot.x, bot.y, goalX, goalY);
             }
 
-            // Base speed stays steady across floors — all speed variations come from rolled Ghost Perks!
-            let baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.82 : 1.54;
+            // Nerfed early floor speeds! (Player walk = 2.28, Sprint = 3.60)
+            let baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.72 : 1.48;
             if (currentFloor === 1) {
-                baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.52 : 1.32;
+                baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.35 : 1.15;
+            } else if (currentFloor === 2) {
+                baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.48 : 1.28;
+            } else if (currentFloor === 3) {
+                baseBotSpeed = selectedDifficulty === 'nightmare' ? 1.60 : 1.38;
             }
 
             let ghostPerkSpeedMult = 1.0;
             for (const gp of activeGhostPerks) {
                 if (gp.speedMult) ghostPerkSpeedMult *= gp.speedMult;
             }
-            if (hasGhostPerk('g_light_rage') && player.flashlightOn) ghostPerkSpeedMult *= 1.26;
-            if (hasGhostPerk('g_dark_hunter') && !player.flashlightOn) ghostPerkSpeedMult *= 1.24;
-            if (hasGhostPerk('g_corner_dash') && distToPlayer < 4.5) ghostPerkSpeedMult *= 1.22;
-            if (hasGhostPerk('g_overclock')) ghostPerkSpeedMult *= (1 + Math.min(0.28, floorElapsedTime / 300));
+            if (hasGhostPerk('g_light_rage') && player.flashlightOn) ghostPerkSpeedMult *= 1.20;
+            if (hasGhostPerk('g_dark_hunter') && !player.flashlightOn) ghostPerkSpeedMult *= 1.20;
+            if (hasGhostPerk('g_corner_dash') && distToPlayer < 4.0) ghostPerkSpeedMult *= 1.18;
+            if (hasGhostPerk('g_overclock')) ghostPerkSpeedMult *= (1 + Math.min(0.25, floorElapsedTime / 320));
 
             const glassCannonMult = hasRunPerk('glass_cannon') ? 1.12 : 1.0;
-            const enrageMult = bot.enraged ? 1.18 : 1.0;
-            const endlessScale = selectedGameMode === 'endless' ? (1 + Math.min(0.40, elapsedTime / 260)) : 1.0;
+            const enrageMult = bot.enraged ? 1.14 : 1.0;
+            const endlessScale = selectedGameMode === 'endless' ? (1 + Math.min(0.35, elapsedTime / 280)) : 1.0;
 
             let slowFactor = 1.0;
             if (!hasGhostPerk('g_unstoppable')) {
@@ -2921,7 +2962,7 @@
             if (Math.hypot(player.x - bot.x, player.y - bot.y) < 0.54 && stealthCloakTimer <= 0) {
                 if (holoDecoyChargesLeft > 0) {
                     holoDecoyChargesLeft--;
-                    const safeCells = getOpenFloorCells(8);
+                    const safeCells = getOpenFloorCells(5);
                     if (safeCells[0]) {
                         noiseDecoys.push({ x: player.x, y: player.y, timer: 6.0 });
                         player.x = safeCells[0].x;
@@ -2991,7 +3032,6 @@
         confirmBtn.textContent = '✔ ยืนยันรับเปิร์กที่เลือก (กรุณาจิ้มการ์ดก่อน)';
         confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-zinc-800 text-zinc-500 border border-zinc-700 font-extrabold text-xs tracking-wide transition';
 
-        // Only include unlocked Legendaries or standard perks in the draft pool
         const pool = [...PERK_CATALOG]
             .filter(p => !activeRunPerks.includes(p.id) && (p.rarity !== 'LEGENDARY' || unlockedPerks.includes(p.id)))
             .sort(() => Math.random() - 0.5);
@@ -3248,7 +3288,7 @@
 
     function finishGameOver() {
         gameState = 'gameover';
-        const baseShards = Math.max(10, (currentFloor - 1) * 22 + Math.floor(collectedOrbsCount / 2) + unlockedAltarsCount * 10);
+        const baseShards = Math.max(12, (currentFloor - 1) * 24 + Math.floor(collectedOrbsCount / 2) + unlockedAltarsCount * 10);
         let mult = 1.0;
         if (hasRunPerk('provoker_eye')) mult *= 2.0;
         if (hasRunPerk('leg_immortal_researcher')) mult *= 1.5;
@@ -3328,7 +3368,7 @@
             ctx.translate((Math.random() - 0.5) * 28, (Math.random() - 0.5) * 28);
         } else if (isPhonkPhaseActive && gameState === 'playing') {
             ctx.translate((Math.random() - 0.5) * 3.5, (Math.random() - 0.5) * 3.5);
-        } else if (hasGhostPerk('g_heavy_steps') && nearestDistForShake < 7.0 && gameState === 'playing') {
+        } else if (hasGhostPerk('g_heavy_steps') && nearestDistForShake < 6.5 && gameState === 'playing') {
             ctx.translate((Math.random() - 0.5) * 3.0, (Math.random() - 0.5) * 3.0);
         }
 
@@ -3394,7 +3434,7 @@
                 worldX += floorStepX * 8;
                 worldY += floorStepY * 8;
 
-                if (cellX > 0 && cellY > 0 && cellX < MAP_SIZE - 1 && cellY < MAP_SIZE - 1 &&
+                if (cellX > 0 && cellY > 0 && cellX < currentMapSize - 1 && cellY < currentMapSize - 1 &&
                     worldMap[cellY][cellX] === 0 && ((cellX + cellY) % 2 === 0)) {
                     const fx = worldX - Math.floor(worldX);
                     const fy = worldY - Math.floor(worldY);
@@ -3467,7 +3507,7 @@
                     mapY += stepY;
                     side = 1;
                 }
-                if (mapX < 0 || mapY < 0 || mapX >= MAP_SIZE || mapY >= MAP_SIZE) {
+                if (mapX < 0 || mapY < 0 || mapX >= currentMapSize || mapY >= currentMapSize) {
                     hit = 1;
                 } else if (worldMap[mapY][mapX] > 0) {
                     hit = worldMap[mapY][mapX];
@@ -3500,7 +3540,7 @@
 
             let maxFlashRange = 14.5;
             if (hasRunPerk('flash_capacitor') || hasRunPerk('broken_bulb')) maxFlashRange = 19.0;
-            if (hasGhostPerk('g_toxic_trail')) maxFlashRange *= 0.80;
+            if (hasGhostPerk('g_toxic_trail')) maxFlashRange *= 0.82;
 
             const flashlightBoost = isLit
                 ? Math.max(0, (1 - perpWallDist / maxFlashRange) * (0.55 + centerFocus * 0.95))
@@ -3863,15 +3903,15 @@
         minimapCtx.fillStyle = '#040705';
         minimapCtx.fillRect(0, 0, mw, mh);
 
-        const cellSize = mw / MAP_SIZE;
-        let scanRadius = player.flashlightOn ? 8.2 : 3.0;
+        const cellSize = mw / currentMapSize;
+        let scanRadius = player.flashlightOn ? 8.2 : 3.2;
         if (hasRunPerk('echolocation')) scanRadius += 3.5;
         if (hasRunPerk('exit_sense')) scanRadius += 3.0;
         if (bioScannerTimer > 0) scanRadius = 30.0;
-        if (hasGhostPerk('g_static_jam') && bioScannerTimer <= 0) scanRadius *= 0.55;
+        if (hasGhostPerk('g_static_jam') && bioScannerTimer <= 0) scanRadius *= 0.60;
 
-        for (let y = 0; y < MAP_SIZE; y++) {
-            for (let x = 0; x < MAP_SIZE; x++) {
+        for (let y = 0; y < currentMapSize; y++) {
+            for (let x = 0; x < currentMapSize; x++) {
                 const dist = Math.hypot(x + 0.5 - player.x, y + 0.5 - player.y);
                 if (dist > scanRadius) continue;
 
@@ -3923,7 +3963,7 @@
         }
 
         let ghostDetectRange = bioScannerTimer > 0 ? 30.0 : (hasRunPerk('echolocation') ? 9.5 : 7.0);
-        if (hasGhostPerk('g_silent_stalker') && bioScannerTimer <= 0) ghostDetectRange = 3.0;
+        if (hasGhostPerk('g_silent_stalker') && bioScannerTimer <= 0) ghostDetectRange = 3.5;
 
         let ghostDetected = false;
         for (const bot of entities) {
@@ -4224,7 +4264,7 @@
         setTimeout(() => { overlay.style.opacity = '0'; }, 240);
 
         let blindedCount = 0;
-        const resist = hasGhostPerk('g_stun_resist') ? 0.5 : 1.0;
+        const resist = hasGhostPerk('g_stun_resist') ? 0.6 : 1.0;
         for (const bot of entities) {
             const dist = Math.hypot(bot.x - player.x, bot.y - player.y);
             if (dist < 6.5 && hasLineOfSight(player.x, player.y, bot.x, bot.y)) {
@@ -4320,7 +4360,7 @@
             showEventToast('🧊 ปาระเบิดไนโตรเจนเหลว! ร่างทดลองถูกแช่แข็งเดินช้าลง 70% นาน 8 วิ!');
         } else if (id === 'emp_pulse') {
             let hit = 0;
-            const resist = hasGhostPerk('g_stun_resist') ? 0.5 : 1.0;
+            const resist = hasGhostPerk('g_stun_resist') ? 0.6 : 1.0;
             entities.forEach(e => {
                 if (Math.hypot(e.x - player.x, e.y - player.y) < 8.5) {
                     e.stunTimer = 3.5 * resist;
@@ -4332,7 +4372,7 @@
             playPickupSfx('altar');
             showEventToast(hit > 0 ? '⚡ ปล่อยคลื่น EMP! ช็อตผีรอบตัวหยุดนิ่ง!' : '⚡ ปล่อยคลื่น EMP แล้ว');
         } else if (id === 'phase_beacon') {
-            const safeCells = getOpenFloorCells(6).sort((a, b) => {
+            const safeCells = getOpenFloorCells(4).sort((a, b) => {
                 const da = entities[0] ? Math.hypot(a.x - entities[0].x, a.y - entities[0].y) : 10;
                 const db = entities[0] ? Math.hypot(b.x - entities[0].x, b.y - entities[0].y) : 10;
                 return db - da;
@@ -4358,7 +4398,7 @@
                 playPickupSfx('altar');
                 showEventToast('🎲 โชคดีมหาศาล! แบตเตอรี่เต็ม 100% + ได้รับ 💰15 เครดิต!');
             } else if (roll < 0.80) {
-                const safeCells = getOpenFloorCells(7);
+                const safeCells = getOpenFloorCells(4);
                 if (safeCells[0]) { player.x = safeCells[0].x; player.y = safeCells[0].y; }
                 playPickupSfx('orb');
                 showEventToast('🎲 สารทดลองทำงาน! เทเลพอร์ตไปอีกฝั่งของตึก!');
@@ -4416,7 +4456,6 @@
         document.getElementById('draftModal').classList.add('hidden');
         document.getElementById('mainShopModal').classList.add('hidden');
 
-        // Always show what Specimen Mutation Perks rolled for Floor B1!
         showGhostMutationRevealModal();
     }
 
@@ -4566,13 +4605,13 @@
             return;
         }
         if (soulShards >= cost) {
-            soulShards -= cost;
+            soulShards = Math.max(0, soulShards - cost);
             unlockedBeams.push(key);
             selectedBeamColor = key;
             saveProgressionState(true);
             updateBeamButtonsUI();
             playPickupSfx('altar');
-            showEventToast(`✨ ปลดล็อกลำแสง ${key.toUpperCase()} สำเร็จ!`);
+            showEventToast(`✨ ปลดล็อกลำแสง ${key.toUpperCase()} หัก ${cost} 🧪 สำเร็จ!`);
         } else {
             showEventToast(`🧪 Soul Shards ไม่พอ (ต้องการ ${cost} 🧪)`);
         }
